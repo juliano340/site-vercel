@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import { HOME_CONTAINER, HOME_LINK, HOME_BUTTON } from '@/lib/homePresentation';
+import { scrollToY, stopScroll } from '@/lib/smoothScroll';
 import HeroVideoAmbient from '@/pages/components/HeroVideoAmbient';
 import PixelGlobe from '@/pages/components/PixelGlobe';
 import typingSound from '@/lib/typingSound';
@@ -24,9 +25,10 @@ const CV_ID = 'percurso';
 const PROJECTS_HREF = `#${PROJECTS_ID}`;
 const CV_HREF = `#${CV_ID}`;
 
-// Rola até a seção compensando o cabeçalho fixo. Como o GitHub e as
-// imagens mudam de altura depois do primeiro render, a posição é
-// conferida e corrigida mais duas vezes até assentar.
+// Rola até a seção com animação própria (independente de "reduzir
+// movimento" do sistema). Como o GitHub e as imagens mudam de altura
+// depois do primeiro render, a posição final é conferida mais algumas
+// vezes e reajustada com a mesma animação.
 const scrollToSection = (event, id) => {
   const target = document.getElementById(id);
   if (!target) return;
@@ -34,18 +36,19 @@ const scrollToSection = (event, id) => {
 
   const header = document.querySelector('nav');
   const offset = (header ? header.offsetHeight : 0) + 24;
-  const go = (behavior) => {
-    const top = target.getBoundingClientRect().top + window.scrollY - offset;
-    window.scrollTo({ top: Math.max(0, top), behavior });
-  };
+  const desiredTop = () => target.getBoundingClientRect().top + window.scrollY - offset;
 
-  go('smooth');
+  let wanted = desiredTop();
+  scrollToY(wanted);
   if (window.history?.replaceState) window.history.replaceState(null, '', `#${id}`);
 
   // Se a pessoa assumir o controle (roda, toque ou teclado), as
   // correções param de reposicionar a tela.
   let cancelled = false;
-  const cancel = () => { cancelled = true; };
+  const cancel = () => {
+    cancelled = true;
+    stopScroll();
+  };
   window.addEventListener('wheel', cancel, { passive: true });
   window.addEventListener('touchstart', cancel, { passive: true });
   window.addEventListener('keydown', cancel);
@@ -58,8 +61,11 @@ const scrollToSection = (event, id) => {
   [1000, 2200, 4200, 6500].forEach((delay) => {
     window.setTimeout(() => {
       if (cancelled) return;
-      const delta = target.getBoundingClientRect().top - offset;
-      if (Math.abs(delta) > 20) go('smooth');
+      const next = desiredTop();
+      if (Math.abs(next - wanted) > 20) {
+        wanted = next;
+        scrollToY(next);
+      }
     }, delay);
   });
 };
@@ -112,14 +118,32 @@ const TypedText = ({ text, className, style, onDone }) => {
 // Altura animada de 0 até o conteúdo. Com grid-template-rows 0fr → 1fr
 // dá para animar altura automática: cada linha entra empurrando o bloco
 // para cima devagar, em vez de o layout pular de uma vez.
-const Grow = ({ as: Tag = 'div', open, delay = 0, className = '', children }) => (
-  <Tag
-    className={`hk-grow${open ? ' hk-grow-open' : ''}${className ? ` ${className}` : ''}`}
-    style={delay ? { transitionDelay: `${delay}ms` } : undefined}
-  >
-    <Tag className="hk-grow-inner">{children}</Tag>
-  </Tag>
-);
+const Grow = ({ as: Tag = 'div', open, delay = 0, className = '', children }) => {
+  // Depois que a altura termina de animar, o overflow volta a ser
+  // visível: senão o leve scale do hover fica cortado nas bordas.
+  const innerRef = useRef(null);
+  useEffect(() => {
+    const inner = innerRef.current;
+    if (!inner) return undefined;
+    if (!open) {
+      inner.style.overflow = 'hidden';
+      return undefined;
+    }
+    const id = window.setTimeout(() => {
+      inner.style.overflow = 'visible';
+    }, 600 + delay);
+    return () => window.clearTimeout(id);
+  }, [open, delay]);
+
+  return (
+    <Tag
+      className={`hk-grow${open ? ' hk-grow-open' : ''}${className ? ` ${className}` : ''}`}
+      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+    >
+      <Tag ref={innerRef} className="hk-grow-inner">{children}</Tag>
+    </Tag>
+  );
+};
 
 const HeroSectionView = () => {
   // step === SCENES.length é a assinatura final, que permanece na tela.
