@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import SmartImage from '@/pages/components/SmartImage';
 import Reveal from '@/pages/components/Reveal';
 import SectionHeader from '@/pages/components/SectionHeader';
@@ -59,7 +59,7 @@ const GALLERY = [
   {
     src: '/images/workspace-topdown.jpg',
     alt: 'Juliano visto de cima, sentado numa poltrona de couro com notebook, caderno e café num estúdio amplo e claro',
-    position: '[object-position:70%_44%] sm:[object-position:66%_46%]',
+    position: '[object-position:55%_50%] sm:[object-position:66%_46%]',
   },
   {
     src: '/images/40b7ebcb-5ac8-47df-9f4f-228afe7d698c.png',
@@ -103,6 +103,79 @@ const WorkspacePortrait = () => {
     setIndex((prev) => (prev === current ? prev : current));
   }, []);
 
+  // Dica de arrasto: no mobile, quando a galeria entra na tela, o trilho
+  // dá um leve empurrão para o lado e volta. Mostra que há mais fotos
+  // sem precisar de seta nem texto.
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+    if (!window.matchMedia('(max-width: 1023px)').matches) return undefined;
+
+    let frame = 0;
+    let timer = 0;
+    let stopped = false;
+
+    const stop = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      if (timer) window.clearTimeout(timer);
+      frame = 0;
+      timer = 0;
+      track.style.scrollSnapType = '';
+    };
+
+    const run = () => {
+      if (stopped || track.scrollLeft > 2) return;
+      stopped = true;
+      const previousSnap = track.style.scrollSnapType;
+      track.style.scrollSnapType = 'none';
+
+      const amount = 26;
+      const duration = 900;
+      const start = window.performance.now();
+      const step = (now) => {
+        const progress = Math.min(1, (now - start) / duration);
+        // sobe e volta suavemente, sem esticar até a foto seguinte.
+        const wave = Math.sin(Math.PI * progress);
+        track.scrollLeft = amount * wave * wave;
+        if (progress < 1) {
+          frame = window.requestAnimationFrame(step);
+        } else {
+          track.scrollLeft = 0;
+          track.style.scrollSnapType = previousSnap;
+          frame = 0;
+        }
+      };
+      frame = window.requestAnimationFrame(step);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          timer = window.setTimeout(run, 550);
+        }
+      },
+      { threshold: 0.55 },
+    );
+    observer.observe(track);
+
+    const cancel = () => {
+      stopped = true;
+      stop();
+    };
+    track.addEventListener('pointerdown', cancel, { passive: true });
+    track.addEventListener('touchstart', cancel, { passive: true });
+    track.addEventListener('wheel', cancel, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      stop();
+      track.removeEventListener('pointerdown', cancel);
+      track.removeEventListener('touchstart', cancel);
+      track.removeEventListener('wheel', cancel);
+    };
+  }, []);
+
   return (
     <Reveal variant="blur" className="mb-16">
       <figure
@@ -113,7 +186,7 @@ const WorkspacePortrait = () => {
           boxShadow: 'var(--shadow-lift)',
         }}
       >
-        <div className="relative aspect-[1/1] sm:aspect-[16/10]" style={{ background: 'var(--color-surface-1, #181818)' }}>
+        <div className="relative aspect-[4/3] sm:aspect-[16/10]" style={{ background: 'var(--color-surface-1, #181818)' }}>
           {/* Trilho deslizável */}
           <div
             ref={trackRef}
@@ -147,7 +220,7 @@ const WorkspacePortrait = () => {
             }}
           />
 
-          <figcaption className="pointer-events-none absolute bottom-5 left-5 max-w-[16rem] sm:bottom-auto sm:left-8 sm:top-8 sm:max-w-md">
+          <figcaption className="pointer-events-none absolute left-5 top-5 max-w-[16rem] sm:left-8 sm:top-8 sm:max-w-md">
             <p className="ds-label mb-2" style={{ color: 'var(--color-accent)' }}>2006 → hoje</p>
             <p className="text-xl font-bold leading-snug text-primary sm:text-3xl" style={{ textShadow: '0 1px 24px rgba(0,0,0,0.55)' }}>
               Do primeiro chamado<br />ao deploy.
