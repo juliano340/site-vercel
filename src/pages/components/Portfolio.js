@@ -155,7 +155,7 @@ const Portfolio = () => {
 
         {selectedProject && (
           <div
-            className="fixed inset-0 z-[120] flex items-start justify-center px-4 pb-6 pt-24 backdrop-blur-sm lg:items-center lg:py-6"
+            className="fixed inset-0 z-[120] flex items-start justify-center px-4 pb-4 pt-6 backdrop-blur-sm lg:items-center lg:py-6"
             style={{ background: 'rgba(0,0,0,0.9)' }}
             onClick={closeProjectModal}
             role="dialog"
@@ -163,53 +163,57 @@ const Portfolio = () => {
             aria-label={`Detalhes de ${selectedProject.title}`}
           >
             <div
-              className="relative max-h-[calc(100vh-7rem)] w-full max-w-5xl overflow-y-auto bg-surface lg:max-h-[92vh]"
+              className="relative flex max-h-[calc(100dvh-2.5rem)] w-full max-w-5xl flex-col overflow-hidden bg-surface lg:max-h-[92vh]"
               style={{ borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-lift)' }}
               onClick={(e) => e.stopPropagation()}
             >
+              {/* Fica fora do bloco rolável: continua visível em qualquer ponto do conteúdo. */}
               <button
                 type="button"
                 onClick={closeProjectModal}
-                className="mono-focus-ring absolute right-3 top-3 z-20 px-2 py-1 text-sm text-muted hover:text-primary"
+                className="mono-focus-ring absolute right-3 top-3 z-30 rounded-full px-3 py-1.5 text-sm font-semibold text-primary backdrop-blur transition-colors duration-200 hover:bg-black/80"
+                style={{ background: 'rgba(18,18,18,0.72)' }}
                 aria-label="Fechar"
               >
                 Fechar
               </button>
 
-              <div className="grid grid-cols-1 lg:grid-cols-5">
-                <div className="relative h-72 lg:col-span-3 lg:h-auto lg:min-h-[480px] bg-background-deep">
-                  <Image
-                    src={getProjectImages(selectedProject)[modalImageIndex] || getProjectImages(selectedProject)[0]}
-                    alt={selectedProject.title}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 60vw"
-                    priority
-                    unoptimized
-                    className="object-contain p-4"
-                  />
-                </div>
-
-                <div className="flex flex-col p-6 lg:col-span-2 lg:p-8">
-                  <p className="ds-label mb-2">Projeto</p>
-                  <h3 className="ds-h3 text-primary">{selectedProject.title}</h3>
-
-                  <div className="mt-5">
-                    <p className="ds-label mb-2">Resumo</p>
-                    <p className="text-sm leading-relaxed text-muted">{selectedProject.description}</p>
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                <div className="grid grid-cols-1 lg:grid-cols-5">
+                  <div className="relative h-72 lg:col-span-3 lg:h-auto lg:min-h-[480px] bg-background-deep">
+                    <Image
+                      src={getProjectImages(selectedProject)[modalImageIndex] || getProjectImages(selectedProject)[0]}
+                      alt={selectedProject.title}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 60vw"
+                      priority
+                      unoptimized
+                      className="object-contain p-4"
+                    />
                   </div>
 
-                  <div className="mt-6">
-                    <p className="ds-label mb-2">Tecnologias</p>
-                    <p className="text-sm leading-relaxed text-muted">{selectedProject.tags.join(' · ')}</p>
-                  </div>
+                  <div className="flex flex-col p-6 lg:col-span-2 lg:p-8">
+                    <p className="ds-label mb-2">Projeto</p>
+                    <h3 className="ds-h3 text-primary">{selectedProject.title}</h3>
 
-                  <div className="mt-auto grid gap-3 border-t border-subtle pt-5">
-                    <a href={selectedProject.projectUrl} target="_blank" rel="noopener noreferrer" className="mono-focus-ring mono-button-primary min-h-11">
-                      Abrir projeto<span className="sr-only"> (nova aba)</span>
-                    </a>
-                    <a href={selectedProject.repoUrl} target="_blank" rel="noopener noreferrer" className="mono-focus-ring mono-button-secondary min-h-11">
-                      Ver código<span className="sr-only"> (nova aba)</span>
-                    </a>
+                    <div className="mt-5">
+                      <p className="ds-label mb-2">Resumo</p>
+                      <p className="text-sm leading-relaxed text-muted">{selectedProject.description}</p>
+                    </div>
+
+                    <div className="mt-6">
+                      <p className="ds-label mb-2">Tecnologias</p>
+                      <p className="text-sm leading-relaxed text-muted">{selectedProject.tags.join(' · ')}</p>
+                    </div>
+
+                    <div className="mt-auto grid gap-3 border-t border-subtle pt-5">
+                      <a href={selectedProject.projectUrl} target="_blank" rel="noopener noreferrer" className="mono-focus-ring mono-button-primary min-h-11">
+                        Abrir projeto<span className="sr-only"> (nova aba)</span>
+                      </a>
+                      <a href={selectedProject.repoUrl} target="_blank" rel="noopener noreferrer" className="mono-focus-ring mono-button-secondary min-h-11">
+                        Ver código<span className="sr-only"> (nova aba)</span>
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
