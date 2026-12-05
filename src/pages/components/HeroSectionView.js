@@ -79,8 +79,20 @@ const HeroSectionView = () => {
 
   // Escolha de som persistida de visitas anteriores.
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => setSoundOn(typingSound.hydrate()));
-    return () => window.cancelAnimationFrame(frame);
+    const frame = window.requestAnimationFrame(() => {
+      typingSound.hydrate();
+      setSoundOn(typingSound.isActive());
+    });
+    const onGesture = () => {
+      if (typingSound.isEnabled()) setSoundOn(typingSound.isActive());
+    };
+    window.addEventListener('pointerdown', onGesture);
+    window.addEventListener('keydown', onGesture);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('pointerdown', onGesture);
+      window.removeEventListener('keydown', onGesture);
+    };
   }, []);
 
   // Fim da digitação de uma cena: pausa, saída suave e próxima cena.
@@ -96,7 +108,7 @@ const HeroSectionView = () => {
 
   const toggleSound = async () => {
     const running = await typingSound.setEnabled(!soundOn);
-    setSoundOn(typingSound.isEnabled());
+    setSoundOn(running);
     if (running) typingSound.tick(); // feedback imediato do destrave
   };
 
@@ -156,7 +168,7 @@ const HeroSectionView = () => {
                       className="hk-type-line"
                       onDone={() => setFinalPhase(1)}
                     />
-                    <PixelGlobe build={finalPhase >= 1} morph={finalPhase >= 2} />
+                    <PixelGlobe start={finalPhase >= 2} />
                   </span>
                   {finalPhase >= 1 && (
                     <TypedText

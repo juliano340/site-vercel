@@ -59,6 +59,13 @@ export function hydrate() {
   return enabled;
 }
 
+// Só reporta ligado quando o contexto está de fato tocando. Depois de
+// recarregar, o navegador mantém o áudio travado até um gesto: mostrar o
+// botão verde nesse estado engana o usuário.
+export function isActive() {
+  return enabled && ctx?.state === 'running';
+}
+
 export function isEnabled() {
   return enabled;
 }
@@ -137,6 +144,6 @@ export function tick() {
   });
 }
 
-const typingSound = { hydrate, isEnabled, setEnabled, tick };
+const typingSound = { hydrate, isEnabled, isActive, setEnabled, tick };
 
 export default typingSound;
