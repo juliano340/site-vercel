@@ -761,38 +761,50 @@ body {
     animation-delay: 1s;
 }
 
-/* Controles do canto: som da digitação + pular introdução.
-   Mobile: acima do botão flutuante de voltar ao topo; desktop: canto livre. */
+/* Controles: no mobile ficam no topo, longe do texto digitado; no
+   desktop voltam ao canto inferior direito. */
 .hk-controls {
     position: absolute;
+    top: 1rem;
     right: 1rem;
-    bottom: 6.5rem;
-    z-index: 30;
+    z-index: 40;
     display: flex;
     align-items: center;
     gap: 0.5rem;
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+    .hk-controls {
+        bottom: 8rem;
+        top: auto;
+    }
 }
 
 @media (min-width: 1024px) {
     .hk-controls {
         right: 1.5rem;
         bottom: 6rem;
+        top: auto;
     }
 }
 
 .hk-skip {
-    padding: 0.75rem;
-    background: none;
-    border: 0;
+    min-height: 2.25rem;
+    padding: 0 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
     cursor: pointer;
     font: inherit;
-    font-size: 0.875rem;
+    font-size: 0.75rem;
     color: var(--color-muted);
-    transition: color 0.2s ease;
+    transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .hk-skip:hover {
     color: var(--color-text);
+    border-color: rgba(255, 255, 255, 0.4);
 }
 
 .hk-sound {
@@ -841,6 +853,14 @@ body {
     height: 1.1em;
     margin-left: 0.2em;
     vertical-align: -0.2em;
+}
+
+@media (max-width: 639px) {
+    .hk-globe {
+        width: 1.35em;
+        height: 1.35em;
+        margin-left: 0.3em;
+    }
 }
 
 .hk-globe-px {

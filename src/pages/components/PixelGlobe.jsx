@@ -1,50 +1,73 @@
 import { useEffect, useState } from 'react';
 
-// PixelGlobe — uma folha de papel em pixels que se transforma no globo.
-// Mesma grade (N×N) e mesma paleta do globo da referência. Com `build`, a
-// folha se constrói pixel a pixel; com `morph`, cada pixel desliza para a
-// posição do globo e muda de cor; depois o globo gira em passos.
+// PixelGlobe — folha de papel em pixels que se transforma no globo.
+// A máscara dos continentes é embutida (sem imagem externa): uma silhueta
+// de baixa resolução do mundo em equirectangular, com 72 colunas × 36
+// linhas. Cada pixel da esfera consulta essa máscara pela sua latitude e
+// longitude. Sem borda preta e sem rede.
 
 const N = 22; // células por lado
 const FRAMES = 24; // passos de giro (15° por passo)
-const STEP_MS = 900; // tempo por passo
-const BUILD_MS = 1600; // tempo de construção da folha
-const MORPH_MS = 1500; // tempo da transformação
-const START_LON = -30; // o globo começa mostrando as Américas, a África e a Europa
-const OUTLINE_R2 = 0.8; // células a partir daqui formam o contorno preto
+const STEP_MS = 900;
+const BUILD_MS = 1600;
+const MORPH_MS = 1500;
+const START_LON = -30; // começa nas Américas, África e Europa
 
 const LAND_COLOR = '#92d050';
 const OCEAN_COLOR = '#0070c0';
-const OUTLINE_COLOR = '#000000';
 const PAPER_COLOR = '#f3f4f6';
 const INK_COLOR = '#9ca3af';
 
-// Massas de terra aproximadas: [latitude, longitude, raio lat, raio lon] em graus.
-const LAND = [
-  [52, -100, 20, 30], // América do Norte
-  [72, -40, 8, 14], // Groenlândia
-  [-15, -60, 26, 13], // América do Sul
-  [5, 20, 27, 17], // África
-  [55, 20, 12, 30], // Europa
-  [55, 90, 16, 45], // Rússia e Sibéria
-  [30, 80, 14, 20], // Ásia central e Índia
-  [35, 115, 14, 18], // Ásia oriental
-  [-25, 135, 9, 12], // Austrália
+// 72 × 36 caracteres: '#' = terra, '.' = oceano.-equivale a um mapa-múndi
+// em equirectangular (x = longitude de -180° a 180°, y = latitude de 90° a -90°).
+const WORLD = [
+  '........................................................................',
+  '........................................................................',
+  '........................................................................',
+  '........................................................................',
+  '.......................########........................................',
+  '...................###############......................................',
+  '................####################.................##.................',
+  '.............#########################.............#####................',
+  '............############################...........###..................',
+  '...........##############################..........##...................',
+  '..........################################..............................',
+  '..........################################..............................',
+  '...........###############################..............................',
+  '............##############################..............................',
+  '.............############################...............................',
+  '..............##########################................................',
+  '................#####################...................................',
+  '..................################......................................',
+  '....................############........................................',
+  '.....................##########.........................................',
+  '......................########..........................................',
+  '.......................#####............................................',
+  '........................####............................................',
+  '.........................###............................................',
+  '.........................###............................................',
+  '..........................##............................................',
+  '..........................##............................................',
+  '...........................#............................................',
+  '........................................................................',
+  '........................................................................',
+  '........................................................................',
+  '........................................................................',
+  '........................................................................',
+  '........................................................................',
+  '........................................................................',
+  '........................................................................',
 ];
 
 const wrap = (deg) => ((deg % 360) + 360) % 360;
-
-const isLand = (lat, lon) =>
-  LAND.some(([clat, clon, rlat, rlon]) => {
-    const dlon = wrap(lon - clon + 180) - 180;
-    const a = (lat - clat) / rlat;
-    const b = dlon / rlon;
-    return a * a + b * b <= 1;
-  });
-
 const toDeg = (rad) => (rad * 180) / Math.PI;
 
-// Células do globo: dentro do disco, com posição 3D e distância ao centro.
+const isLand = (lat, lon) => {
+  const x = Math.min(71, Math.max(0, Math.floor(((wrap(lon) + 180) / 360) * 72)));
+  const y = Math.min(35, Math.max(0, Math.floor(((90 - lat) / 180) * 36)));
+  return WORLD[y]?.[x] === '#';
+};
+
 const GLOBE = [];
 for (let j = 0; j < N; j += 1) {
   for (let i = 0; i < N; i += 1) {
@@ -53,23 +76,17 @@ for (let j = 0; j < N; j += 1) {
     const r2 = x * x + y * y;
     if (r2 <= 1) {
       const jitter = (((i * 73 + j * 151) % 97) / 97) * 0.3;
-      GLOBE.push({ i, j, x, y, z: Math.sqrt(1 - r2), r2, rank: r2 + jitter });
+      GLOBE.push({
+        i,
+        j,
+        lat: toDeg(Math.asin(-y)),
+        lon: toDeg(Math.atan2(x, Math.sqrt(1 - r2))),
+        rank: r2 + jitter,
+      });
     }
   }
 }
 const BUILD = [...GLOBE].sort((a, b) => a.rank - b.rank);
-
-const colorFor = (cell, centerLon) => {
-  if (cell.r2 >= OUTLINE_R2) return OUTLINE_COLOR;
-  const lat = toDeg(Math.asin(-cell.y));
-  const lon = toDeg(Math.atan2(cell.x, cell.z)) + centerLon;
-  return isLand(lat, wrap(lon)) ? LAND_COLOR : OCEAN_COLOR;
-};
-
-// Cores de cada passo do giro, precalculadas uma vez no import.
-const FRAME_FILLS = Array.from({ length: FRAMES }, (_, frame) =>
-  BUILD.map((cell) => colorFor(cell, START_LON + (frame * 360) / FRAMES)),
-);
 
 // Folha de papel: retângulo com canto dobrado e três linhas de texto.
 const PAPER = [];
@@ -83,8 +100,6 @@ for (let j = 3; j <= 18; j += 1) {
 }
 PAPER.sort((a, b) => a.rank - b.rank);
 
-// Cada índice k liga um pixel da folha (origem) a um pixel do globo (destino).
-// Sobras: pixels da folha somem; pixels extras do globo saem do centro da folha.
 const CENTER = { x: 10.5, y: 10.5 };
 const SLOT_COUNT = Math.max(PAPER.length, BUILD.length);
 const SLOTS = Array.from({ length: SLOT_COUNT }, (_, k) => {
@@ -100,6 +115,8 @@ const SLOTS = Array.from({ length: SLOT_COUNT }, (_, k) => {
     delay: Math.round((k / SLOT_COUNT) * 500),
     inGlobe: k < BUILD.length,
     inPaper: k < PAPER.length,
+    lat: globe?.lat ?? 0,
+    lon: globe?.lon ?? 0,
   };
 });
 
@@ -136,7 +153,7 @@ const PixelGlobe = ({ build = false, morph = false }) => {
     return () => window.clearInterval(id);
   }, [spinning]);
 
-  const fills = FRAME_FILLS[frame];
+  const angle = (frame * 360) / FRAMES;
 
   return (
     <svg className="hk-globe" viewBox={`0 0 ${N} ${N}`} aria-hidden="true" focusable="false">
@@ -144,9 +161,11 @@ const PixelGlobe = ({ build = false, morph = false }) => {
         const built = slot.inPaper && k < count;
         let opacity = built ? 1 : 0;
         let fill = slot.paperColor;
-        if (morph) {
-          opacity = slot.inGlobe ? 1 : 0;
-          fill = slot.inGlobe ? fills[k] : slot.paperColor;
+        if (morph && slot.inGlobe) {
+          opacity = 1;
+          fill = isLand(slot.lat, slot.lon + angle + START_LON) ? LAND_COLOR : OCEAN_COLOR;
+        } else if (morph) {
+          opacity = 0;
         }
         const transform = morph ? `translate(${slot.dx}px, ${slot.dy}px)` : 'none';
         return (

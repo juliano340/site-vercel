@@ -23,16 +23,16 @@ const SCENES = [
 const PROJECTS_HREF = '#portfolio';
 const CV_HREF = '/sobre';
 
-const HOLD_MS = 1100; // tempo com a palavra completa antes de sair
-const LEAVE_MS = 420; // duração da saída da cena
+const HOLD_MS = 800; // tempo com a palavra completa antes de sair
+const LEAVE_MS = 360; // duração da saída da cena
 
 // Intervalo entre duas teclas: irregular, com pausa após espaço e pontuação
-// e um "pensar" ocasional. Média perto de 6 caracteres por segundo.
+// e um "pensar" ocasional. Levemente mais rápido, mantendo o ritmo humano.
 const humanDelay = (prev) => {
-  let ms = 110 + Math.random() * 110;
-  if (prev === ' ') ms += 70 + Math.random() * 80;
-  if ('.,;:!?'.includes(prev)) ms += 200 + Math.random() * 260;
-  if (Math.random() < 0.06) ms += 280 + Math.random() * 320;
+  let ms = 75 + Math.random() * 80;
+  if (prev === ' ') ms += 50 + Math.random() * 60;
+  if ('.,;:!?'.includes(prev)) ms += 140 + Math.random() * 180;
+  if (Math.random() < 0.05) ms += 200 + Math.random() * 240;
   return ms;
 };
 
@@ -55,7 +55,7 @@ const TypedText = ({ text, className, style, onDone }) => {
       return () => window.cancelAnimationFrame(frame);
     }
     // Antes da primeira tecla: a pessoa "olha" para a tela um instante.
-    const wait = count === 0 ? 260 + Math.random() * 200 : humanDelay(text[count - 1]);
+    const wait = count === 0 ? 180 + Math.random() * 140 : humanDelay(text[count - 1]);
     const id = window.setTimeout(() => setCount((value) => value + 1), wait);
     return () => window.clearTimeout(id);
   }, [count, text]);
@@ -223,7 +223,7 @@ const HeroSectionView = () => {
         </button>
         {!done && (
           <button type="button" onClick={() => setStep(SCENES.length)} className="hk-skip">
-            Pular introdução
+            Pular
           </button>
         )}
       </div>
