@@ -16,7 +16,7 @@ const FeaturedProject = () => {
   if (!project) return null;
 
   return (
-    <section id="featured-project" aria-labelledby="featured-title" className="scroll-mt-6 bg-surface text-primary">
+    <section id="featured-project" aria-labelledby="featured-title" className="scroll-mt-24 bg-surface text-primary">
       <div className={`${HOME_CONTAINER} py-20 sm:py-24`}>
         <div className="mb-8 flex flex-col items-start gap-3 lg:mb-12 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
           <SectionHeader number="01" label="Projeto em destaque" title={project.title} className="!mb-0" />

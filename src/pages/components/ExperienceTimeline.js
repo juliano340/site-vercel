@@ -205,7 +205,7 @@ const WorkspacePortrait = () => {
 };
 
 const ExperienceTimeline = () => (
-  <section id="percurso" aria-labelledby="percurso-title" className="py-20 text-primary sm:py-24" style={{ background: 'var(--color-background-deep)' }}>
+  <section id="percurso" aria-labelledby="percurso-title" className="scroll-mt-24 py-20 text-primary sm:py-24" style={{ background: 'var(--color-background-deep)' }}>
     <div className={HOME_CONTAINER}>
       <SectionHeader
         number="04"

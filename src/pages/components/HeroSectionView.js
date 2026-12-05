@@ -1,5 +1,4 @@
 ﻿import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { HOME_CONTAINER, HOME_LINK, HOME_BUTTON } from '@/lib/homePresentation';
 import HeroVideoAmbient from '@/pages/components/HeroVideoAmbient';
 import PixelGlobe from '@/pages/components/PixelGlobe';
@@ -18,10 +17,52 @@ const SCENES = [
   { kicker: 'Análise de negócios e sistemas', word: 'Eu conecto.' },
 ];
 
-// Rotas reais do projeto: o portfólio é âncora da home (#portfolio) e o
-// currículo vive na página /sobre.
-const PROJECTS_HREF = '#portfolio';
-const CV_HREF = '/sobre';
+// Âncoras reais da home: o botão principal leva ao Projeto em destaque
+// (01) e o Currículo ao Percurso / Experiência & formação (04).
+const PROJECTS_ID = 'featured-project';
+const CV_ID = 'percurso';
+const PROJECTS_HREF = `#${PROJECTS_ID}`;
+const CV_HREF = `#${CV_ID}`;
+
+// Rola até a seção compensando o cabeçalho fixo. Como o GitHub e as
+// imagens mudam de altura depois do primeiro render, a posição é
+// conferida e corrigida mais duas vezes até assentar.
+const scrollToSection = (event, id) => {
+  const target = document.getElementById(id);
+  if (!target) return;
+  event.preventDefault();
+
+  const header = document.querySelector('nav');
+  const offset = (header ? header.offsetHeight : 0) + 24;
+  const go = (behavior) => {
+    const top = target.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top: Math.max(0, top), behavior });
+  };
+
+  go('smooth');
+  if (window.history?.replaceState) window.history.replaceState(null, '', `#${id}`);
+
+  // Se a pessoa assumir o controle (roda, toque ou teclado), as
+  // correções param de reposicionar a tela.
+  let cancelled = false;
+  const cancel = () => { cancelled = true; };
+  window.addEventListener('wheel', cancel, { passive: true });
+  window.addEventListener('touchstart', cancel, { passive: true });
+  window.addEventListener('keydown', cancel);
+  window.setTimeout(() => {
+    window.removeEventListener('wheel', cancel);
+    window.removeEventListener('touchstart', cancel);
+    window.removeEventListener('keydown', cancel);
+  }, 7000);
+
+  [1000, 2200, 4200, 6500].forEach((delay) => {
+    window.setTimeout(() => {
+      if (cancelled) return;
+      const delta = target.getBoundingClientRect().top - offset;
+      if (Math.abs(delta) > 20) go('smooth');
+    }, delay);
+  });
+};
 
 const HOLD_MS = 800; // tempo com a palavra completa antes de sair
 const LEAVE_MS = 360; // duração da saída da cena
@@ -141,7 +182,7 @@ const HeroSectionView = () => {
 
       {/* ── Conteúdo: bloco à direita, texto à esquerda (desktop);
              parte inferior da tela no celular ──── */}
-      <div className={`${HOME_CONTAINER} relative z-20 flex flex-1 items-end pb-24 sm:pb-20 lg:items-center lg:justify-end lg:pb-0`}>
+      <div className={`${HOME_CONTAINER} relative z-20 flex flex-1 items-end pb-14 sm:pb-20 lg:items-center lg:justify-end lg:pb-0`}>
         {/* As duas camadas dividem a mesma célula: a assinatura reserva a
             altura desde o início, então a cena não "pula" ao terminar. */}
         <div className="grid w-full items-end lg:max-w-xl">
@@ -214,13 +255,21 @@ const HeroSectionView = () => {
             <Grow open={finalPhase >= 2} delay={520} className="hk-grow-actions">
               {finalPhase >= 2 && (
                 <div className="hk-actions mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-x-7 lg:mt-8">
-                  <a href={PROJECTS_HREF} className={`${HOME_BUTTON} group w-full justify-center sm:w-auto`}>
+                  <a
+                    href={PROJECTS_HREF}
+                    onClick={(event) => scrollToSection(event, PROJECTS_ID)}
+                    className={`${HOME_BUTTON} group w-full justify-center sm:w-auto`}
+                  >
                     Ver projetos
                     <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
                   </a>
-                  <Link href={CV_HREF} prefetch={false} className={`${HOME_LINK} hk-cv`}>
+                  <a
+                    href={CV_HREF}
+                    onClick={(event) => scrollToSection(event, CV_ID)}
+                    className={`${HOME_LINK} hk-cv`}
+                  >
                     Currículo
-                  </Link>
+                  </a>
                 </div>
               )}
             </Grow>

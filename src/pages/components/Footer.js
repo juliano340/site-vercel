@@ -1,9 +1,29 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import SpotifyCard from './SpotifyCard';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  // Voltar ao topo só faz sentido depois que a pessoa saiu do hero:
+  // antes disso não há rolagem efetiva para desfazer.
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        setShowTop(window.scrollY > window.innerHeight * 0.6);
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   const socialLinks = [
     {
@@ -235,13 +255,15 @@ const Footer = () => {
         {/* Back to Top Button */}
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="mono-focus-ring group fixed bottom-8 right-8 inline-flex items-center justify-center p-3 transition-all duration-300"
+          className={`mono-focus-ring group fixed bottom-8 right-8 inline-flex items-center justify-center p-3 transition-all duration-300 ${showTop ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`}
           style={{
             background: 'var(--color-surface-alt)',
             borderRadius: 'var(--radius-full)',
             color: 'var(--color-text)',
           }}
           aria-label="Voltar ao topo"
+          aria-hidden={!showTop}
+          tabIndex={showTop ? 0 : -1}
           onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--color-accent)'; e.currentTarget.style.color = '#000000'; e.currentTarget.style.transform = 'scale(1.04)'; }}
           onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--color-surface-alt)'; e.currentTarget.style.color = 'var(--color-text)'; e.currentTarget.style.transform = 'scale(1)'; }}
         >
