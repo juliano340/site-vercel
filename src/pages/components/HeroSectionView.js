@@ -1,17 +1,21 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { HOME_CONTAINER, HOME_LINK, HOME_BUTTON } from '@/lib/homePresentation';
 import HeroVideoAmbient from '@/pages/components/HeroVideoAmbient';
+import PixelGlobe from '@/pages/components/PixelGlobe';
+import typingSound from '@/lib/typingSound';
 
 // Abertura cinética (estilo chamada de TV): quatro cenas curtas contam a
 // trajetória — suporte, QA, desenvolvimento e análise — e encerram na
-// assinatura fixa. O vídeo ambiente continua rodando por trás; nada aqui
-// depende de scroll.
+// assinatura fixa. As palavras são digitadas com ritmo humano (intervalos
+// irregulares, pausas após espaços e pontuação), com cursor e clique de
+// tecla sintetizado (opt-in, ver typingSound.js). Nada depende de scroll
+// nem de configuração do sistema.
 const SCENES = [
-  { kicker: 'Suporte técnico', word: 'Eu ouvi.', ms: 2200 },
-  { kicker: 'Testes e QA', word: 'Eu questionei.', ms: 2200 },
-  { kicker: 'Desenvolvimento', word: 'Eu construí.', ms: 2200 },
-  { kicker: 'Análise de negócios e sistemas', word: 'Eu conecto.', ms: 2600 },
+  { kicker: 'Suporte técnico', word: 'Eu ouvi.' },
+  { kicker: 'Testes e QA', word: 'Eu questionei.' },
+  { kicker: 'Desenvolvimento', word: 'Eu construí.' },
+  { kicker: 'Análise de negócios e sistemas', word: 'Eu conecto.' },
 ];
 
 // Rotas reais do projeto: o portfólio é âncora da home (#portfolio) e o
@@ -19,16 +23,84 @@ const SCENES = [
 const PROJECTS_HREF = '#portfolio';
 const CV_HREF = '/sobre';
 
+const HOLD_MS = 1100; // tempo com a palavra completa antes de sair
+const LEAVE_MS = 420; // duração da saída da cena
+
+// Intervalo entre duas teclas: irregular, com pausa após espaço e pontuação
+// e um "pensar" ocasional. Média perto de 6 caracteres por segundo.
+const humanDelay = (prev) => {
+  let ms = 110 + Math.random() * 110;
+  if (prev === ' ') ms += 70 + Math.random() * 80;
+  if ('.,;:!?'.includes(prev)) ms += 200 + Math.random() * 260;
+  if (Math.random() < 0.06) ms += 280 + Math.random() * 320;
+  return ms;
+};
+
+// Digita `text` caractere a caractere. Cada tecla é agendada com seu próprio
+// intervalo; ao terminar, chama onDone uma vez.
+const TypedText = ({ text, className, style, onDone }) => {
+  const [count, setCount] = useState(0);
+  const onDoneRef = useRef(onDone);
+  useEffect(() => {
+    onDoneRef.current = onDone;
+  });
+
+  useEffect(() => {
+    if (count > 0 && count <= text.length) typingSound.tick();
+  }, [count, text.length]);
+
+  useEffect(() => {
+    if (count >= text.length) {
+      const frame = window.requestAnimationFrame(() => onDoneRef.current?.());
+      return () => window.cancelAnimationFrame(frame);
+    }
+    // Antes da primeira tecla: a pessoa "olha" para a tela um instante.
+    const wait = count === 0 ? 260 + Math.random() * 200 : humanDelay(text[count - 1]);
+    const id = window.setTimeout(() => setCount((value) => value + 1), wait);
+    return () => window.clearTimeout(id);
+  }, [count, text]);
+
+  return (
+    <span className={className} style={style}>
+      {text.slice(0, count)}
+      {count < text.length && <span className="hk-caret" aria-hidden="true" />}
+    </span>
+  );
+};
+
 const HeroSectionView = () => {
   // step === SCENES.length é a assinatura final, que permanece na tela.
   const [step, setStep] = useState(0);
+  const [leaving, setLeaving] = useState(false);
   const done = step >= SCENES.length;
+  // finalPhase: 0 = digitando 1ª linha · 1 = digitando 2ª · 2 = completo
+  const [finalPhase, setFinalPhase] = useState(0);
+  const [soundOn, setSoundOn] = useState(false);
 
+  // Escolha de som persistida de visitas anteriores.
   useEffect(() => {
-    if (done) return undefined;
-    const timer = setTimeout(() => setStep((value) => value + 1), SCENES[step].ms);
-    return () => clearTimeout(timer);
-  }, [step, done]);
+    const frame = window.requestAnimationFrame(() => setSoundOn(typingSound.hydrate()));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  // Fim da digitação de uma cena: pausa, saída suave e próxima cena.
+  const finishScene = () => {
+    window.setTimeout(() => {
+      setLeaving(true);
+      window.setTimeout(() => {
+        setLeaving(false);
+        setStep((value) => value + 1);
+      }, LEAVE_MS);
+    }, HOLD_MS);
+  };
+
+  const toggleSound = async () => {
+    const running = await typingSound.setEnabled(!soundOn);
+    setSoundOn(typingSound.isEnabled());
+    if (running) typingSound.tick(); // feedback imediato do destrave
+  };
+
+  const scene = SCENES[step];
 
   return (
     <section
@@ -49,24 +121,23 @@ const HeroSectionView = () => {
         <div className="w-full lg:max-w-xl">
 
           {/* Cena da abertura — sai do fluxo quando a assinatura entra */}
-          {!done && (
+          {!done && scene && (
             <div
               key={step}
-              className="hk-scene"
+              className={`hk-scene${leaving ? ' hk-leaving' : ''}`}
               aria-hidden="true"
-              style={{ '--hk-ms': `${SCENES[step].ms}ms` }}
             >
-              <span className="hk-kicker">{SCENES[step].kicker}</span>
+              <span className="hk-kicker">{scene.kicker}</span>
               <span className="hk-mask">
-                <span className="hk-word">{SCENES[step].word}</span>
+                <TypedText text={scene.word} className="hk-word hk-type-line" onDone={finishScene} />
               </span>
               <span className="hk-bar" />
             </div>
           )}
 
           {/* Assinatura fixa: o h1 fica sempre no DOM (SEO e leitores de
-              tela); as animações só existem em .hk-final, então começam
-              no momento em que a assinatura entra. */}
+              tela). Digitado linha a linha; os textos de apoio entram no
+              fim da digitação. */}
           <div data-hero-final className={done ? 'hk-final' : 'hk-hidden'}>
             <h1
               id="home-title"
@@ -75,34 +146,87 @@ const HeroSectionView = () => {
               style={{ fontSize: 'var(--hero-title-size)', lineHeight: 1.04, letterSpacing: '-0.025em' }}
             >
               <span className="sr-only">Juliano Pereira, desenvolvedor full stack.</span>
-              <span className="hk-mask" aria-hidden="true">
-                <span className="hk-line">Do papel.</span>
-              </span>
-              <span className="hk-mask" aria-hidden="true">
-                <span className="hk-line" style={{ color: 'var(--color-accent)' }}>Para o mundo.</span>
-              </span>
+              {done ? (
+                <>
+                  <span className="hk-globe-line">
+                    <TypedText
+                      text="Do papel."
+                      className="hk-type-line"
+                      onDone={() => setFinalPhase(1)}
+                    />
+                    <PixelGlobe build={finalPhase >= 1} morph={finalPhase >= 2} />
+                  </span>
+                  {finalPhase >= 1 && (
+                    <TypedText
+                      text="Para o mundo."
+                      className="hk-type-line"
+                      style={{ color: 'var(--color-accent)' }}
+                      onDone={() => setFinalPhase(2)}
+                    />
+                  )}
+                </>
+              ) : (
+                <>
+                  <span className="hk-mask" aria-hidden="true">
+                    <span className="hk-line">Do papel.</span>
+                  </span>
+                  <span className="hk-mask" aria-hidden="true">
+                    <span className="hk-line" style={{ color: 'var(--color-accent)' }}>Para o mundo.</span>
+                  </span>
+                </>
+              )}
             </h1>
-            <p className="hk-sub ds-body-lg mt-4 max-w-md text-primary/80 lg:mt-6">
-              Juliano Pereira · Análise de sistemas, desenvolvimento e qualidade de software
-            </p>
-            <div className="hk-actions mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-x-7 lg:mt-8">
-              <a href={PROJECTS_HREF} className={`${HOME_BUTTON} group`}>
-                Ver projetos
-                <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
-              </a>
-              <Link href={CV_HREF} prefetch={false} className={HOME_LINK}>
-                Currículo
-              </Link>
-            </div>
+            {finalPhase >= 2 ? (
+              <>
+                <p className="hk-sub ds-body-lg mt-4 max-w-md text-primary/80 lg:mt-6">
+                  Juliano Pereira · Análise de sistemas, desenvolvimento e qualidade de software
+                </p>
+                <div className="hk-actions mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-x-7 lg:mt-8">
+                  <a href={PROJECTS_HREF} className={`${HOME_BUTTON} group`}>
+                    Ver projetos
+                    <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+                  </a>
+                  <Link href={CV_HREF} prefetch={false} className={HOME_LINK}>
+                    Currículo
+                  </Link>
+                </div>
+              </>
+            ) : null}
           </div>
         </div>
       </div>
 
-      {!done && (
-        <button type="button" onClick={() => setStep(SCENES.length)} className="hk-skip">
-          Pular introdução
+      {/* ── Controles: som da digitação + pular introdução.
+             O som é opt-in; o skip fica disponível sempre. ── */}
+      <div className="hk-controls">
+        <button
+          type="button"
+          onClick={toggleSound}
+          aria-pressed={soundOn}
+          aria-label={soundOn ? 'Desativar som da digitação' : 'Ativar som da digitação'}
+          className="hk-sound"
+        >
+          <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 fill-current">
+            {soundOn ? (
+              <>
+                <path d="M8 2.5 4.5 5.5H2v5h2.5L8 13.5v-11Z" />
+                <path d="M10.5 5.2a3.4 3.4 0 0 1 0 5.6l.8 1.2a4.9 4.9 0 0 0 0-8l-.8 1.2Z" />
+                <path d="M12.3 3.2a5.8 5.8 0 0 1 0 9.6l.8 1.2a7.2 7.2 0 0 0 0-12l-.8 1.2Z" />
+              </>
+            ) : (
+              <>
+                <path d="M8 2.5 4.5 5.5H2v5h2.5L8 13.5v-11Z" />
+                <path d="m10.4 5.6 4 4-.9.9-4-4Zm0 4.9 4-4 .9.9-4 4Z" />
+              </>
+            )}
+          </svg>
         </button>
-      )}
+        {!done && (
+          <button type="button" onClick={() => setStep(SCENES.length)} className="hk-skip">
+            Pular introdução
+          </button>
+        )}
+      </div>
     </section>
   );
 };

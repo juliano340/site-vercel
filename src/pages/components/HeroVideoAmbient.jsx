@@ -22,9 +22,7 @@ const HeroVideoAmbient = () => {
   // ── Carregamento preguiçoso: nunca compete com o primeiro paint ──
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return undefined;
-    }
+    if (!video) return undefined;
 
     let cancelled = false;
     let idleId;

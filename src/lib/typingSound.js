@@ -1,0 +1,142 @@
+// Som de digitação sintetizado via Web Audio API — zero assets, zero
+// dependências. Cada tecla é um clique mecânico em duas camadas: um
+// estalo agudo muito curto (o contato da tecla) e um corpo grave que
+// decai rápido (a caixa do teclado). Cada tecla varia um pouco de tom e
+// de intensidade, para não soar como metralhadora. O navegador só libera
+// AudioContext depois de um gesto do usuário: a escolha fica no
+// localStorage e o contexto é destravado no primeiro clique/tecla/roda.
+const STORAGE_KEY = 'hero-typing-sound';
+
+let ctx = null;
+let master = null;
+let enabled = false;
+let unlockArmed = false;
+
+function getContext() {
+  if (!ctx) {
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    ctx = new Ctor();
+    // Compressor no fim da cadeia: evita estouro quando várias teclas batem juntas.
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -18;
+    compressor.ratio.value = 4;
+    master = ctx.createGain();
+    master.gain.value = 0.9;
+    master.connect(compressor);
+    compressor.connect(ctx.destination);
+  }
+  return ctx;
+}
+
+// Context suspenso: arma o destravamento no primeiro gesto do usuário.
+function armUnlock() {
+  if (unlockArmed) return;
+  unlockArmed = true;
+  const unlock = () => {
+    unlockArmed = false;
+    window.removeEventListener('pointerdown', unlock);
+    window.removeEventListener('keydown', unlock);
+    window.removeEventListener('wheel', unlock);
+    const audio = getContext();
+    audio?.resume?.();
+  };
+  window.addEventListener('pointerdown', unlock);
+  window.addEventListener('keydown', unlock);
+  window.addEventListener('wheel', unlock, { passive: true });
+}
+
+export function hydrate() {
+  try {
+    enabled = localStorage.getItem(STORAGE_KEY) === '1';
+  } catch {
+    enabled = false;
+  }
+  if (enabled) {
+    const audio = getContext();
+    if (!audio || audio.state !== 'running') armUnlock();
+  }
+  return enabled;
+}
+
+export function isEnabled() {
+  return enabled;
+}
+
+// Tenta alternar. Devolve true só se o contexto ficou tocando de fato.
+export async function setEnabled(next) {
+  enabled = next;
+  try {
+    localStorage.setItem(STORAGE_KEY, next ? '1' : '0');
+  } catch {
+    // Sem localStorage (modo privado restrito): a escolha vale só nesta visita.
+  }
+  if (!next) return false;
+  const audio = getContext();
+  if (!audio) return false;
+  if (audio.state === 'suspended') {
+    try {
+      await audio.resume();
+    } catch {
+      armUnlock();
+      return false;
+    }
+  }
+  return audio.state === 'running';
+}
+
+// Ruído de uma tecla: envelope exponencial curto, passado por um filtro.
+// Sem osciladores: nada de nota afinada, então não soa como tambor nem
+// como sino.
+function playNoise(audio, when, { filter, frequency, q, decay, level }) {
+  const length = Math.ceil(audio.sampleRate * decay);
+  const buffer = audio.createBuffer(1, length, audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i += 1) {
+    data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 4;
+  }
+  const source = audio.createBufferSource();
+  source.buffer = buffer;
+
+  const shaper = audio.createBiquadFilter();
+  shaper.type = filter;
+  shaper.frequency.value = frequency;
+  shaper.Q.value = q;
+
+  const gain = audio.createGain();
+  gain.gain.value = level;
+
+  source.connect(shaper);
+  shaper.connect(gain);
+  gain.connect(master);
+  source.start(when);
+}
+
+// Uma tecla: estalo agudo do contato + um "thock" grave e abafado da caixa.
+// Intensidade e brilho variam um pouco a cada tecla.
+export function tick() {
+  if (!enabled) return;
+  const audio = getContext();
+  if (!audio || audio.state !== 'running') return;
+
+  const when = audio.currentTime;
+  const strength = 0.85 + Math.random() * 0.3;
+  playNoise(audio, when, {
+    filter: 'bandpass',
+    frequency: 2400 + Math.random() * 800,
+    q: 1.2,
+    decay: 0.008,
+    level: 0.4 * strength,
+  });
+  playNoise(audio, when, {
+    filter: 'lowpass',
+    frequency: 380 + Math.random() * 120,
+    q: 0.7,
+    decay: 0.022,
+    level: 0.22 * strength,
+  });
+}
+
+const typingSound = { hydrate, isEnabled, setEnabled, tick };
+
+export default typingSound;

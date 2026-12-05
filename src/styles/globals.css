@@ -677,7 +677,15 @@ body {
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
-    animation: hk-leave 0.35s ease-in calc(var(--hk-ms) - 350ms) forwards;
+}
+
+/* Saída da cena: depois da pausa, a cena some para a esquerda. */
+.hk-leaving {
+    animation: hk-leave 0.42s ease-in forwards;
+}
+
+.hk-globe-line {
+    display: block;
 }
 
 .hk-kicker {
@@ -753,11 +761,26 @@ body {
     animation-delay: 1s;
 }
 
-.hk-skip {
+/* Controles do canto: som da digitação + pular introdução.
+   Mobile: acima do botão flutuante de voltar ao topo; desktop: canto livre. */
+.hk-controls {
     position: absolute;
     right: 1rem;
     bottom: 6.5rem;
     z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+@media (min-width: 1024px) {
+    .hk-controls {
+        right: 1.5rem;
+        bottom: 6rem;
+    }
+}
+
+.hk-skip {
     padding: 0.75rem;
     background: none;
     border: 0;
@@ -768,17 +791,72 @@ body {
     transition: color 0.2s ease;
 }
 
-/* Desktop: o botão de voltar ao topo só aparece rolando, então o canto
-   inferior direito fica livre. */
-@media (min-width: 1024px) {
-    .hk-skip {
-        right: 1.5rem;
-        bottom: 2rem;
-    }
-}
-
 .hk-skip:hover {
     color: var(--color-text);
+}
+
+.hk-sound {
+    display: inline-flex;
+    height: 2.25rem;
+    width: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(0, 0, 0, 0.6);
+    color: var(--color-muted);
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.hk-sound[aria-pressed='true'] {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+/* Cursor da digitação: barra fina piscando logo após o último caractere */
+.hk-caret {
+    display: inline-block;
+    height: 0.9em;
+    width: 3px;
+    margin-left: 0.08em;
+    vertical-align: -0.12em;
+    background: var(--color-accent);
+    animation: hk-blink 1s steps(2, start) infinite;
+}
+
+/* Linha digitada não usa o rise — os caracteres chegam um a um.
+   inline-block: o globo entra na mesma linha, abraçado ao texto. */
+.hk-type-line {
+    display: inline-block;
+    animation: none;
+}
+
+/* ── PixelGlobe: esfera em pixels, construída célula a célula e girando
+   em passos. Anima sempre: é o elemento central da assinatura. ── */
+.hk-globe {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    margin-left: 0.2em;
+    vertical-align: -0.2em;
+}
+
+.hk-globe-px {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: hk-px-in 0.5s ease-out both;
+}
+
+/* Transformação folha → globo: cada pixel desliza e troca de cor. */
+.hk-morph-px {
+    transition: transform 1.5s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.6s ease, fill 0.9s ease;
+}
+
+@keyframes hk-px-in {
+    from { opacity: 0; transform: scale(0.2); }
+    to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes hk-rise {
@@ -811,32 +889,8 @@ body {
     to { opacity: 0; }
 }
 
-/* Reduced motion: sem transform nenhum — só crossfade de opacidade.
-   A sequência narrativa continua para todo mundo; o que some é o
-   movimento grande (rise, leave lateral, wipe da barra). */
-@media (prefers-reduced-motion: reduce) {
-    .hk-scene {
-        animation: hk-out 0.4s ease-in calc(var(--hk-ms) - 400ms) forwards;
-    }
-
-    .hk-kicker,
-    .hk-word,
-    .hk-final .hk-line,
-    .hk-sub,
-    .hk-actions {
-        animation: hk-in 0.6s ease both;
-    }
-
-    .hk-final .hk-mask + .hk-mask .hk-line {
-        animation-delay: 0.2s;
-    }
-
-    .hk-sub,
-    .hk-actions {
-        animation-delay: 0.5s;
-    }
-
-    .hk-bar {
-        animation: none;
-    }
+@keyframes hk-blink {
+    50% { opacity: 0; }
 }
+
+

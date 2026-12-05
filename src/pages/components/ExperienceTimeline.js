@@ -8,11 +8,17 @@ import { HOME_CONTAINER } from '@/lib/homePresentation';
 // Versão resumida e profissional da trajetória (detalhes completos em /sobre).
 const TIMELINE = [
   {
-    period: 'Jun 2026 — Atual',
+    period: 'Nov 2026 — Atual',
+    role: 'Analista de Negócios e Sistemas Jr.',
+    company: 'Webcontinental',
+    highlight: 'Sustentação de sistemas e monitoramento de integrações: fluxos de pedidos de venda entre plataformas e integradores, tratamento de falhas e análise de incidentes para continuidade dos serviços de TI.',
+    current: true,
+  },
+  {
+    period: 'Jun 2026 — Nov 2026',
     role: 'Técnico de Suporte N1',
     company: 'InterOp · TJRS',
     highlight: 'Atendimento e diagnóstico em sistemas judiciais.',
-    current: true,
   },
   {
     period: 'Ago 2025 — Dez 2025',
