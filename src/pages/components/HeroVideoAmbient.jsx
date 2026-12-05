@@ -100,6 +100,8 @@ const HeroVideoAmbient = () => {
         alt=""
         fill
         priority
+        loading="eager"
+        fetchPriority="high"
         decoding="sync"
         quality={75}
         sizes="100vw"

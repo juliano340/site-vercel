@@ -37,8 +37,14 @@ export default function Menu() {
 
     // Close mobile menu on route change (any navigation)
     useEffect(() => {
-        setIsOpen(false);
-    }, [router.asPath]);
+        const close = () => setIsOpen(false);
+        router.events.on('routeChangeStart', close);
+        router.events.on('hashChangeStart', close);
+        return () => {
+            router.events.off('routeChangeStart', close);
+            router.events.off('hashChangeStart', close);
+        };
+    }, [router.events]);
 
     // Close mobile menu when clicking outside the nav
     useEffect(() => {
@@ -145,7 +151,7 @@ export default function Menu() {
                         <div
                           id="mobile-navigation"
                           aria-hidden={!isOpen}
-                          inert={isOpen ? undefined : ''}
+                          inert={!isOpen}
                           className={`overflow-hidden transition-all duration-300 ${isOpen ? 'max-h-96 mt-4' : 'max-h-0'}`}
                         >
                             <div
