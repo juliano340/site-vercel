@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react';
-import { HOME_CONTAINER, HOME_LINK, HOME_BUTTON } from '@/lib/homePresentation';
+import { HOME_CONTAINER, HOME_BUTTON } from '@/lib/homePresentation';
 import { scrollToY, stopScroll } from '@/lib/smoothScroll';
 import HeroVideoAmbient from '@/pages/components/HeroVideoAmbient';
 import PixelGlobe from '@/pages/components/PixelGlobe';
@@ -153,6 +153,7 @@ const HeroSectionView = () => {
   // finalPhase: 0 = digitando 1ª linha · 1 = digitando 2ª · 2 = completo
   const [finalPhase, setFinalPhase] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
+  const [soundPulse, setSoundPulse] = useState(false);
 
   // Escolha de som persistida de visitas anteriores.
   useEffect(() => {
@@ -184,6 +185,8 @@ const HeroSectionView = () => {
   };
 
   const toggleSound = async () => {
+    setSoundPulse(true);
+    window.setTimeout(() => setSoundPulse(false), 420);
     const running = await typingSound.setEnabled(!soundOn);
     setSoundOn(running);
     if (running) typingSound.tick(); // feedback imediato do destrave
@@ -290,7 +293,7 @@ const HeroSectionView = () => {
                   <a
                     href={CV_HREF}
                     onClick={(event) => scrollToSection(event, CV_ID)}
-                    className={`${HOME_LINK} hk-cv`}
+                    className="mono-focus-ring mono-button-secondary hk-cv min-h-12 px-6 py-3"
                   >
                     Currículo
                   </a>
@@ -301,36 +304,19 @@ const HeroSectionView = () => {
         </div>
       </div>
 
-      {/* ── Controles: som da digitação + pular introdução.
-             O som é opt-in; o skip fica disponível sempre. ── */}
+      {/* ── Controle discreto do som da digitação (opt-in). ── */}
       <div className="hk-controls">
         <button
           type="button"
           onClick={toggleSound}
           aria-pressed={soundOn}
           aria-label={soundOn ? 'Desativar som da digitação' : 'Ativar som da digitação'}
-          className="hk-sound"
+          className={`hk-sound${soundPulse ? ' hk-sound-pulse' : ''}`}
         >
           <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 fill-current">
-            {soundOn ? (
-              <>
-                <path d="M8 2.5 4.5 5.5H2v5h2.5L8 13.5v-11Z" />
-                <path d="M10.5 5.2a3.4 3.4 0 0 1 0 5.6l.8 1.2a4.9 4.9 0 0 0 0-8l-.8 1.2Z" />
-                <path d="M12.3 3.2a5.8 5.8 0 0 1 0 9.6l.8 1.2a7.2 7.2 0 0 0 0-12l-.8 1.2Z" />
-              </>
-            ) : (
-              <>
-                <path d="M8 2.5 4.5 5.5H2v5h2.5L8 13.5v-11Z" />
-                <path d="m10.4 5.6 4 4-.9.9-4-4Zm0 4.9 4-4 .9.9-4 4Z" />
-              </>
-            )}
+            <path d="M8 2.5 4.5 5.5H2v5h2.5L8 13.5v-11Z" />
           </svg>
         </button>
-        {!done && (
-          <button type="button" onClick={() => setStep(SCENES.length)} className="hk-skip">
-            Pular
-          </button>
-        )}
       </div>
     </section>
   );

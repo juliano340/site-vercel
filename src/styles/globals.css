@@ -791,31 +791,10 @@ body {
 }
 
 @media (max-width: 639px) {
-    .hk-actions {
-        gap: 0.75rem;
-    }
-
-    /* "Currículo" deixa de ser um link solto: vira botão secundário, com
-       a mesma altura e forma de "Ver projetos". */
+    /* No mobile "Currículo" ocupa a largura toda e fica embaixo de
+       "Ver projetos"; o resto da aparência vem de mono-button-secondary. */
     .hk-cv {
         width: 100%;
-        min-height: 3rem;
-        justify-content: center;
-        padding: 0.75rem 1.5rem;
-        border: 1px solid var(--btn2-border);
-        border-radius: var(--radius-pill);
-        background: rgba(0, 0, 0, 0.28);
-        color: var(--btn2-text);
-        font-size: 0.875rem;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        text-decoration: none;
-    }
-
-    .hk-cv:hover {
-        background: var(--btn2-hover-bg);
-        border-color: var(--btn2-hover-border);
-        text-decoration: none;
     }
 }
 
@@ -846,43 +825,46 @@ body {
     }
 }
 
-.hk-skip {
-    min-height: 2.25rem;
-    padding: 0 0.9rem;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
-    cursor: pointer;
-    font: inherit;
-    font-size: 0.75rem;
-    color: var(--color-muted);
-    transition: color 0.2s ease, border-color 0.2s ease;
-}
-
-.hk-skip:hover {
-    color: var(--color-text);
-    border-color: rgba(255, 255, 255, 0.4);
-}
-
+/* Som: só o ícone, sem círculo nem moldura. O estado é comunicado ao
+   leitor de tela (aria-pressed); na tela, um pulso curto confirma o clique. */
 .hk-sound {
     display: inline-flex;
-    height: 2.25rem;
-    width: 2.25rem;
+    height: 1.75rem;
+    width: 1.75rem;
     align-items: center;
     justify-content: center;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: rgba(0, 0, 0, 0.6);
+    padding: 0;
+    border: 0;
+    background: transparent;
     color: var(--color-muted);
     cursor: pointer;
-    backdrop-filter: blur(4px);
-    transition: color 0.2s ease, border-color 0.2s ease;
+    opacity: 0.75;
+    transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.hk-sound:hover,
+.hk-sound:focus-visible {
+    color: var(--color-text);
+    opacity: 1;
 }
 
 .hk-sound[aria-pressed='true'] {
     color: var(--color-accent);
-    border-color: var(--color-accent);
+    opacity: 1;
+}
+
+.hk-sound-pulse {
+    animation: hk-sound-pop 0.42s ease;
+}
+
+@keyframes hk-sound-pop {
+    0%,
+    100% {
+        transform: scale(1);
+    }
+    45% {
+        transform: scale(1.28);
+    }
 }
 
 /* Cursor da digitação: barra fina piscando logo após o último caractere */
