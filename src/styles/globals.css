@@ -579,6 +579,12 @@ body {
     *::after {
         transition-duration: 0.01ms !important;
     }
+
+    /* O hero é a assinatura do site e roda sempre, inclusive quando o
+       sistema pede para reduzir movimento. */
+    .hk-grow {
+        transition-duration: 0.6s !important;
+    }
 }
 
 
@@ -752,19 +758,64 @@ body {
     animation-delay: 0.25s;
 }
 
+/* Crescimento de altura: o conteúdo abaixo entra linha a linha e o
+   bloco acima sobe junto, sem o layout pular de uma vez. */
+.hk-grow {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hk-grow-open {
+    grid-template-rows: 1fr;
+}
+
+.hk-grow-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* O grupo de ações ocupa a largura toda no mobile para os dois botões
+   ficarem alinhados, um embaixo do outro. */
+.hk-grow-actions {
+    align-self: stretch;
+}
+
 .hk-sub,
 .hk-actions {
-    animation: hk-fade 0.6s ease 0.7s both;
+    animation: hk-fade 0.5s ease 0.1s both;
 }
 
 .hk-actions {
-    animation-delay: 1s;
+    animation-delay: 0.15s;
 }
 
 @media (max-width: 639px) {
     .hk-actions {
-        animation-delay: 0.5s;
         gap: 0.75rem;
+    }
+
+    /* "Currículo" deixa de ser um link solto: vira botão secundário, com
+       a mesma altura e forma de "Ver projetos". */
+    .hk-cv {
+        width: 100%;
+        min-height: 3rem;
+        justify-content: center;
+        padding: 0.75rem 1.5rem;
+        border: 1px solid var(--btn2-border);
+        border-radius: var(--radius-pill);
+        background: rgba(0, 0, 0, 0.28);
+        color: var(--btn2-text);
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        text-decoration: none;
+    }
+
+    .hk-cv:hover {
+        background: var(--btn2-hover-bg);
+        border-color: var(--btn2-hover-border);
+        text-decoration: none;
     }
 }
 

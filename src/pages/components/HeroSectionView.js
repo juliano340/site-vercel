@@ -68,6 +68,18 @@ const TypedText = ({ text, className, style, onDone }) => {
   );
 };
 
+// Altura animada de 0 até o conteúdo. Com grid-template-rows 0fr → 1fr
+// dá para animar altura automática: cada linha entra empurrando o bloco
+// para cima devagar, em vez de o layout pular de uma vez.
+const Grow = ({ as: Tag = 'div', open, delay = 0, className = '', children }) => (
+  <Tag
+    className={`hk-grow${open ? ' hk-grow-open' : ''}${className ? ` ${className}` : ''}`}
+    style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+  >
+    <Tag className="hk-grow-inner">{children}</Tag>
+  </Tag>
+);
+
 const HeroSectionView = () => {
   // step === SCENES.length é a assinatura final, que permanece na tela.
   const [step, setStep] = useState(0);
@@ -170,14 +182,16 @@ const HeroSectionView = () => {
                     />
                     <PixelGlobe start={finalPhase >= 2} />
                   </span>
-                  {finalPhase >= 1 && (
-                    <TypedText
-                      text="Para o mundo."
-                      className="hk-type-line"
-                      style={{ color: 'var(--color-accent)' }}
-                      onDone={() => setFinalPhase(2)}
-                    />
-                  )}
+                  <Grow as="span" open={finalPhase >= 1}>
+                    {finalPhase >= 1 && (
+                      <TypedText
+                        text="Para o mundo."
+                        className="hk-type-line"
+                        style={{ color: 'var(--color-accent)' }}
+                        onDone={() => setFinalPhase(2)}
+                      />
+                    )}
+                  </Grow>
                 </>
               ) : (
                 <>
@@ -190,22 +204,26 @@ const HeroSectionView = () => {
                 </>
               )}
             </h1>
-            {finalPhase >= 2 ? (
-              <>
+            <Grow open={finalPhase >= 2}>
+              {finalPhase >= 2 && (
                 <p className="hk-sub ds-body-lg mt-4 max-w-md text-primary/80 lg:mt-6">
                   Juliano Pereira · Análise de sistemas, desenvolvimento e qualidade de software
                 </p>
+              )}
+            </Grow>
+            <Grow open={finalPhase >= 2} delay={520} className="hk-grow-actions">
+              {finalPhase >= 2 && (
                 <div className="hk-actions mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-x-7 lg:mt-8">
-                  <a href={PROJECTS_HREF} className={`${HOME_BUTTON} group`}>
+                  <a href={PROJECTS_HREF} className={`${HOME_BUTTON} group w-full justify-center sm:w-auto`}>
                     Ver projetos
                     <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
                   </a>
-                  <Link href={CV_HREF} prefetch={false} className={HOME_LINK}>
+                  <Link href={CV_HREF} prefetch={false} className={`${HOME_LINK} hk-cv`}>
                     Currículo
                   </Link>
                 </div>
-              </>
-            ) : null}
+              )}
+            </Grow>
           </div>
         </div>
       </div>
