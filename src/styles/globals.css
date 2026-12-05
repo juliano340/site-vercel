@@ -664,3 +664,179 @@ body {
         font-size: 0.875rem;
         line-height: 1.6;
     }
+
+/* ═══════════════════════════════════════════════════
+   HERO KINETIC — abertura cinematográfica do hero.
+   Cenas "Eu ouvi. / Eu questionei. / Eu construí. /
+   Eu conecto." sobre o vídeo, encerrando na assinatura
+   fixa "Do papel. Para o mundo." (h1 sempre no DOM).
+   ═══════════════════════════════════════════════════ */
+
+.hk-scene {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    animation: hk-leave 0.35s ease-in calc(var(--hk-ms) - 350ms) forwards;
+}
+
+.hk-kicker {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    animation: hk-fade 0.5s ease both;
+}
+
+.hk-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+}
+
+.hk-word {
+    display: block;
+    font-size: clamp(2.4rem, 6vw, 5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    animation: hk-rise 0.8s var(--motion-ease-cinematic) 0.1s both;
+}
+
+.hk-bar {
+    height: 4px;
+    width: 120px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    transform-origin: left;
+    animation: hk-wipe 0.9s var(--motion-ease-cinematic) 0.35s both;
+}
+
+/* Assinatura fixa: ocupa o lugar das cenas quando a abertura termina */
+.hk-final {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+/* Escondida de verdade, mas presente no DOM: o h1 só entra com a
+   classe hk-final, então as animações da assinatura começam aqui. */
+.hk-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.hk-hidden a {
+    visibility: hidden;
+}
+
+.hk-final .hk-line {
+    display: block;
+    animation: hk-rise 0.8s var(--motion-ease-cinematic) both;
+}
+
+.hk-final .hk-mask + .hk-mask .hk-line {
+    animation-delay: 0.25s;
+}
+
+.hk-sub,
+.hk-actions {
+    animation: hk-fade 0.6s ease 0.7s both;
+}
+
+.hk-actions {
+    animation-delay: 1s;
+}
+
+.hk-skip {
+    position: absolute;
+    right: 1rem;
+    bottom: 6.5rem;
+    z-index: 30;
+    padding: 0.75rem;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    transition: color 0.2s ease;
+}
+
+/* Desktop: o botão de voltar ao topo só aparece rolando, então o canto
+   inferior direito fica livre. */
+@media (min-width: 1024px) {
+    .hk-skip {
+        right: 1.5rem;
+        bottom: 2rem;
+    }
+}
+
+.hk-skip:hover {
+    color: var(--color-text);
+}
+
+@keyframes hk-rise {
+    from { transform: translateY(110%); }
+    to { transform: translateY(0); }
+}
+
+@keyframes hk-fade {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes hk-wipe {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@keyframes hk-leave {
+    to { opacity: 0; transform: translateX(-24px); }
+}
+
+/* Variantes só de opacidade — usadas no reduced motion */
+@keyframes hk-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes hk-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* Reduced motion: sem transform nenhum — só crossfade de opacidade.
+   A sequência narrativa continua para todo mundo; o que some é o
+   movimento grande (rise, leave lateral, wipe da barra). */
+@media (prefers-reduced-motion: reduce) {
+    .hk-scene {
+        animation: hk-out 0.4s ease-in calc(var(--hk-ms) - 400ms) forwards;
+    }
+
+    .hk-kicker,
+    .hk-word,
+    .hk-final .hk-line,
+    .hk-sub,
+    .hk-actions {
+        animation: hk-in 0.6s ease both;
+    }
+
+    .hk-final .hk-mask + .hk-mask .hk-line {
+        animation-delay: 0.2s;
+    }
+
+    .hk-sub,
+    .hk-actions {
+        animation-delay: 0.5s;
+    }
+
+    .hk-bar {
+        animation: none;
+    }
+}
