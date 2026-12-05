@@ -293,7 +293,7 @@ const HeroSectionView = () => {
                   <a
                     href={CV_HREF}
                     onClick={(event) => scrollToSection(event, CV_ID)}
-                    className="mono-focus-ring mono-button-secondary hk-cv min-h-12 px-6 py-3"
+                    className="mono-focus-ring mono-button-secondary hk-cv min-h-12 px-6 py-3 sm:min-w-44"
                   >
                     Currículo
                   </a>
