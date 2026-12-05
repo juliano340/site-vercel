@@ -118,13 +118,15 @@ const HeroSectionView = () => {
       {/* ── Conteúdo: bloco à direita, texto à esquerda (desktop);
              parte inferior da tela no celular ──── */}
       <div className={`${HOME_CONTAINER} relative z-20 flex flex-1 items-end pb-24 sm:pb-20 lg:items-center lg:justify-end lg:pb-0`}>
-        <div className="w-full lg:max-w-xl">
+        {/* As duas camadas dividem a mesma célula: a assinatura reserva a
+            altura desde o início, então a cena não "pula" ao terminar. */}
+        <div className="grid w-full items-end lg:max-w-xl">
 
           {/* Cena da abertura — sai do fluxo quando a assinatura entra */}
           {!done && scene && (
             <div
               key={step}
-              className={`hk-scene${leaving ? ' hk-leaving' : ''}`}
+              className={`hk-scene col-start-1 row-start-1${leaving ? ' hk-leaving' : ''}`}
               aria-hidden="true"
             >
               <span className="hk-kicker">{scene.kicker}</span>

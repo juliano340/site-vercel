@@ -761,6 +761,13 @@ body {
     animation-delay: 1s;
 }
 
+@media (max-width: 639px) {
+    .hk-actions {
+        animation-delay: 0.5s;
+        gap: 0.75rem;
+    }
+}
+
 /* Controles: no mobile ficam no topo, longe do texto digitado; no
    desktop voltam ao canto inferior direito. */
 .hk-controls {
@@ -843,6 +850,18 @@ body {
 .hk-type-line {
     display: inline-block;
     animation: none;
+}
+
+/* Mobile: o enquadramento leva o personagem para o topo e o texto para
+   a base. Desktop mantém o centro original. */
+.hk-media {
+    object-position: 50% 42%;
+}
+
+@media (max-width: 639px) {
+    .hk-media {
+        object-position: 32% 22%;
+    }
 }
 
 /* ── PixelGlobe: esfera em pixels, construída célula a célula e girando

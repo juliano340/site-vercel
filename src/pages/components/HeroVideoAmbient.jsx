@@ -103,8 +103,7 @@ const HeroVideoAmbient = () => {
         decoding="sync"
         quality={75}
         sizes="100vw"
-        className="object-cover"
-        style={{ objectPosition: '50% 42%' }}
+        className="hk-media object-cover"
       />
 
       <video
@@ -117,11 +116,8 @@ const HeroVideoAmbient = () => {
         disablePictureInPicture
         onCanPlay={handleCanPlay}
         onLoadedData={() => setVisible(true)}
-        className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none"
-        style={{
-          objectPosition: '50% 42%',
-          opacity: visible ? 1 : 0,
-        }}
+        className="hk-media absolute inset-0 h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none"
+        style={{ opacity: visible ? 1 : 0 }}
       >
         {/* Desktop: 1080p · Mobile: 720p (menos peso onde a rede pune) */}
         <source src={SRC_DESKTOP} type="video/webm" media="(min-width: 769px)" />
