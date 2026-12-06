@@ -156,8 +156,9 @@ export function tick() {
   });
 }
 
-// Estouro curto de estática para a emenda do vídeo do hero: alguns
-// estalos filtrados + um corpo grave, como uma falha de sinal.
+// Estouro curto de estática para a emenda do vídeo do hero. Um único
+// bloco de ruído com gate digital (quantizado) + uma varredura quadrada
+// grave: soa como sinal corrompido, não como chilros/asa batendo.
 export function glitch() {
   if (!enabled) return;
   const audio = getContext();
@@ -165,23 +166,67 @@ export function glitch() {
 
   const when = audio.currentTime;
 
-  playNoise(audio, when, {
-    filter: 'lowpass',
-    frequency: 240 + Math.random() * 80,
-    q: 0.7,
-    decay: 0.16,
-    level: 0.14,
-  });
-
-  for (let i = 0; i < 5; i += 1) {
-    playNoise(audio, when + i * 0.032 + Math.random() * 0.012, {
-      filter: 'bandpass',
-      frequency: 800 + Math.random() * 2400,
-      q: 0.8 + Math.random() * 0.8,
-      decay: 0.018 + Math.random() * 0.02,
-      level: 0.08 + Math.random() * 0.07,
-    });
+  const length = Math.ceil(audio.sampleRate * 0.2);
+  const buffer = audio.createBuffer(1, length, audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i += 1) {
+    const progress = i / length;
+    // gate em blocos: entra e sai como um buffer sendo corrompido
+    const step = Math.floor(progress * 8) % 4;
+    const gate = step === 0 || step === 3 ? 0.15 : 1;
+    data[i] = (Math.random() * 2 - 1) * gate * (1 - progress * 0.5);
   }
+
+  const source = audio.createBufferSource();
+  source.buffer = buffer;
+
+  const band = audio.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = 900;
+  band.Q.value = 0.7;
+
+  // Quantização em degraus: tira o brilho "de água" e deixa digital.
+  const crusher = audio.createWaveShaper();
+  const curve = new Float32Array(256);
+  for (let i = 0; i < curve.length; i += 1) {
+    const x = (i / (curve.length - 1)) * 2 - 1;
+    curve[i] = Math.round(x * 5) / 5;
+  }
+  crusher.curve = curve;
+
+  const gain = audio.createGain();
+  gain.gain.value = 0.17;
+
+  source.connect(band);
+  band.connect(crusher);
+  crusher.connect(gain);
+  gain.connect(master);
+  source.start(when);
+
+  // "bzzzt" eletrônico: onda quadrada grave caindo de tom.
+  const osc = audio.createOscillator();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(220, when);
+  osc.frequency.exponentialRampToValueAtTime(65, when + 0.14);
+
+  const oscGain = audio.createGain();
+  oscGain.gain.setValueAtTime(0.0001, when);
+  oscGain.gain.exponentialRampToValueAtTime(0.06, when + 0.01);
+  oscGain.gain.exponentialRampToValueAtTime(0.0001, when + 0.15);
+
+  osc.connect(oscGain);
+  oscGain.connect(master);
+  osc.start(when);
+  osc.stop(when + 0.16);
+
+  // Um clique seco de "corte" no início (um só, não uma sequência).
+  playNoise(audio, when, {
+    filter: 'highpass',
+    frequency: 1800,
+    q: 0.8,
+    decay: 0.012,
+    level: 0.06,
+  });
 }
 
 const typingSound = { hydrate, isEnabled, isActive, setEnabled, tick, glitch };
