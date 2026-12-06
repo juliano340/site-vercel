@@ -270,15 +270,14 @@ const HeroSectionView = () => {
           {/* Entrada: um play. O clique inicia a abertura e destrava o
               áudio antes da digitação, para o som já começar junto. */}
           {!started ? (
-            <div className="col-start-1 row-start-1 flex flex-col items-start gap-3">
+            <div className="hk-gate-in col-start-1 row-start-1 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={startWithSound}
-                className="mono-focus-ring mono-button-primary inline-flex min-h-14 items-center gap-3 px-8"
-                style={{ fontSize: '1rem' }}
+                className="hk-start-btn mono-focus-ring mono-button-primary inline-flex min-h-12 items-center gap-2 px-6"
                 aria-label="Iniciar a abertura com som"
               >
-                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
                   <path d="M8 5v14l11-7z" />
                 </svg>
                 Iniciar
@@ -286,7 +285,8 @@ const HeroSectionView = () => {
               <button
                 type="button"
                 onClick={startSilent}
-                className="mono-focus-ring text-sm font-semibold text-muted underline underline-offset-4 transition-colors hover:text-primary"
+                className="mono-focus-ring inline-flex min-h-12 items-center px-3 text-sm font-bold uppercase tracking-[0.08em] text-muted transition-colors duration-200 hover:text-primary"
+                aria-label="Iniciar a abertura sem som"
               >
                 Sem som
               </button>
@@ -381,30 +381,32 @@ const HeroSectionView = () => {
       </div>
 
       {/* ── Controle discreto do som da digitação (opt-in). ── */}
-      <div className="hk-controls">
-        <button
-          type="button"
-          onClick={toggleSound}
-          aria-pressed={soundOn}
-          aria-label={soundOn ? 'Desativar som da digitação' : 'Ativar som da digitação'}
-          className={`hk-sound${soundPulse ? ' hk-sound-pulse' : ''}`}
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]">
-            <path
-              fill="currentColor"
-              d="M11.2 3.6 6.9 7.2H4.1c-.6 0-1.1.5-1.1 1.1v7.4c0 .6.5 1.1 1.1 1.1h2.8l4.3 3.6c.7.6 1.8.1 1.8-.9V4.5c0-1-1.1-1.5-1.8-.9Z"
-            />
-            {soundOn ? (
-              <>
-                <path d="M15.3 8.9a4.3 4.3 0 0 1 0 6.2" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
-                <path d="M18.1 6.1a8.3 8.3 0 0 1 0 11.8" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
-              </>
-            ) : (
-              <path d="m15.7 9.3 5 5.4m0-5.4-5 5.4" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
-            )}
-          </svg>
-        </button>
-      </div>
+      {started && (
+        <div className="hk-controls">
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-pressed={soundOn}
+            aria-label={soundOn ? 'Desativar som da digitação' : 'Ativar som da digitação'}
+            className={`hk-sound${soundPulse ? ' hk-sound-pulse' : ''}`}
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]">
+              <path
+                fill="currentColor"
+                d="M11.2 3.6 6.9 7.2H4.1c-.6 0-1.1.5-1.1 1.1v7.4c0 .6.5 1.1 1.1 1.1h2.8l4.3 3.6c.7.6 1.8.1 1.8-.9V4.5c0-1-1.1-1.5-1.8-.9Z"
+              />
+              {soundOn ? (
+                <>
+                  <path d="M15.3 8.9a4.3 4.3 0 0 1 0 6.2" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+                  <path d="M18.1 6.1a8.3 8.3 0 0 1 0 11.8" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+                </>
+              ) : (
+                <path d="m15.7 9.3 5 5.4m0-5.4-5 5.4" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+              )}
+            </svg>
+          </button>
+        </div>
+      )}
     </section>
   );
 };

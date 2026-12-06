@@ -867,6 +867,37 @@ body {
     }
 }
 
+/* Entrada do bloco de play: aparece suave, com um brilho lento no
+   Iniciar para convidar o clique. */
+.hk-gate-in {
+    animation: hk-gate-in 0.5s ease-out both;
+}
+
+.hk-start-btn {
+    animation: hk-start-glow 3s ease-in-out 0.7s infinite;
+}
+
+@keyframes hk-gate-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes hk-start-glow {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(30, 215, 96, 0);
+    }
+    50% {
+        box-shadow: 0 0 0 9px rgba(30, 215, 96, 0.12);
+    }
+}
+
 /* Convite sutil para rolar: alguns segundos depois da assinatura, o
    bloco do hero sobe um pouco e volta. */
 .hk-scroll-hint {
