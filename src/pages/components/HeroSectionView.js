@@ -252,30 +252,29 @@ const HeroSectionView = () => {
             altura desde o início, então a cena não "pula" ao terminar. */}
         <div className={`grid w-full items-end lg:max-w-xl${glitching && glitchReady ? ' hk-glitching' : ''}`}>
 
-          {/* Entrada: o gesto inicia a abertura e destrava o áudio antes
-              da digitação, para o som não entrar no meio. */}
+          {/* Entrada: um play. O clique inicia a abertura e destrava o
+              áudio antes da digitação, para o som já começar junto. */}
           {!started ? (
-            <div className="col-start-1 row-start-1 flex max-w-md flex-col items-start gap-3">
-              <span className="hk-kicker">Som da digitação</span>
-              <p className="text-lg font-semibold leading-snug text-primary">
-                A abertura tem som de teclas. Quer ouvir?
-              </p>
-              <div className="mt-2 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={startWithSound}
-                  className="mono-focus-ring mono-button-primary min-h-12 px-6"
-                >
-                  Iniciar
-                </button>
-                <button
-                  type="button"
-                  onClick={startSilent}
-                  className="mono-focus-ring mono-button-secondary min-h-12 px-6"
-                >
-                  Sem som
-                </button>
-              </div>
+            <div className="col-start-1 row-start-1 flex flex-col items-start gap-3">
+              <button
+                type="button"
+                onClick={startWithSound}
+                className="mono-focus-ring mono-button-primary inline-flex min-h-14 items-center gap-3 px-8"
+                style={{ fontSize: '1rem' }}
+                aria-label="Iniciar a abertura com som"
+              >
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                Iniciar
+              </button>
+              <button
+                type="button"
+                onClick={startSilent}
+                className="mono-focus-ring text-sm font-semibold text-muted underline underline-offset-4 transition-colors hover:text-primary"
+              >
+                Sem som
+              </button>
             </div>
           ) : !done && scene && (
             <div
