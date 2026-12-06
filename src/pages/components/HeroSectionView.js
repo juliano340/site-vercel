@@ -192,13 +192,14 @@ const HeroSectionView = () => {
     if (next && running) typingSound.tick(); // feedback imediato do destrave
   };
 
-  // Glitch visual sincronizado com a emenda do vídeo: tranco curto no
-  // texto. Sem som — o áudio fica só na digitação.
+  // Glitch visual sincronizado com a emenda do vídeo, só depois que a
+  // assinatura terminou de ser digitada. Durante a digitação, nada.
   const handleGlitch = useCallback(() => {
+    if (!done || finalPhase < 2) return;
     setGlitching(true);
     window.clearTimeout(glitchTimer.current);
     glitchTimer.current = window.setTimeout(() => setGlitching(false), 440);
-  }, []);
+  }, [done, finalPhase]);
 
   useEffect(() => () => window.clearTimeout(glitchTimer.current), []);
 
@@ -222,7 +223,7 @@ const HeroSectionView = () => {
       <div className={`${HOME_CONTAINER} relative z-20 flex flex-1 items-end pb-14 sm:pb-20 lg:items-center lg:justify-end lg:pb-0`}>
         {/* As duas camadas dividem a mesma célula: a assinatura reserva a
             altura desde o início, então a cena não "pula" ao terminar. */}
-        <div className={`grid w-full items-end lg:max-w-xl${glitching ? ' hk-glitching' : ''}`}>
+        <div className={`grid w-full items-end lg:max-w-xl${glitching && finalPhase >= 2 ? ' hk-glitching' : ''}`}>
 
           {/* Cena da abertura — sai do fluxo quando a assinatura entra */}
           {!done && scene && (
