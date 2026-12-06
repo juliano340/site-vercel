@@ -73,21 +73,9 @@ export function hydrate() {
   } catch {
     stored = null;
   }
-  // Primeira visita: som ligado por padrão. Quem desligou fica desligado.
-  enabled = stored === null ? true : stored === '1';
-  if (enabled) {
-    const audio = getContext();
-    if (!audio) {
-      enabled = false;
-      return false;
-    }
-    if (audio.state !== 'running') {
-      // Melhor esforço: alguns navegadores liberam sem gesto. Se não,
-      // o primeiro clique/toque/tecla destrava (armUnlock).
-      audio.resume().then(notifyActive, notifyActive);
-      if (audio.state !== 'running') armUnlock();
-    }
-  }
+  // Som opt-in: só toca depois que a pessoa clica no botão. Assim o áudio
+  // começa junto com a digitação, sem entrar no meio e desafinar o ritmo.
+  enabled = stored === '1';
   return enabled;
 }
 
