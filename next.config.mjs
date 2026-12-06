@@ -7,9 +7,9 @@ const nextConfig = {
     // Geração estática sequencial (1 worker) para respeitar o rate limit da API da Notion
     cpus: 1,
     optimizePackageImports: ['@notionhq/client', 'three', 'prismjs'],
-    // Inline do CSS no HTML — mantém o objetivo do antigo optimizeCss
-    // (CSS crítico) sem depender do critters.
-    inlineCss: true,
+    // Critters: inlina o CSS crítico no HTML e deixa o restante fora do
+    // caminho crítico. Funciona no Pages Router e roda dentro do next build.
+    optimizeCss: true,
   },
   // Timeout maior para absorver retries com backoff contra a API da Notion
   staticPageGenerationTimeout: 300,
