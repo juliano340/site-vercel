@@ -904,6 +904,18 @@ body {
     transition: border-color 0.6s ease;
 }
 
+.fp-facts-label {
+    display: none;
+    margin-bottom: 0.45rem;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fp-muted);
+    transition: color 0.6s ease;
+}
+
 .fp-highlights {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1301,12 +1313,52 @@ body {
     }
 
     .fp-copy {
-        align-self: start;
+        align-self: stretch;
         padding-top: 0.75rem;
+        padding-bottom: 1rem;
     }
 
     .fp-showcase-wrap {
         align-self: center;
+    }
+
+    .fp-facts {
+        margin-top: 1.25rem;
+        padding-top: 1rem;
+    }
+
+    .fp-facts-label {
+        display: block;
+    }
+
+    .fp-highlights {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .fp-highlight {
+        gap: 0.85rem;
+        padding: 0.85rem 0;
+        border-top: 1px solid var(--fp-hair);
+    }
+
+    .fp-highlights li:first-child .fp-highlight {
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .fp-highlight-icon {
+        width: 1.8rem;
+        height: 1.8rem;
+    }
+
+    .fp-highlight-title {
+        font-size: 0.9rem;
+    }
+
+    .fp-highlight-text {
+        font-size: 0.82rem;
     }
 
     .fp-live-pill {
@@ -1315,26 +1367,8 @@ body {
 
     .fp-phone {
         width: auto;
-        height: min(60svh, 38rem);
+        height: min(65svh, 40rem);
         max-height: 100%;
-    }
-
-    .fp-facts {
-        margin-top: 1.4rem;
-    }
-
-    .fp-highlights {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1.75rem;
-    }
-
-    .fp-highlight {
-        padding: 0;
-        border-top: 0;
-    }
-
-    .fp-highlights li:first-child .fp-highlight {
-        padding-top: 0;
     }
 }
 
@@ -1407,6 +1441,10 @@ body {
 
     .fp-copy > .fp-actions {
         order: 3;
+    }
+
+    .fp-copy > .fp-facts {
+        order: 4;
     }
 
     .fp-grid {

@@ -138,13 +138,14 @@ const FeaturedProject = () => {
                 />
 
                 <ProjectActions project={project} tags={project.tags} />
+
+                <div className="fp-facts">
+                  <p className="fp-facts-label">Dentro do produto</p>
+                  <ProjectHighlights items={HIGHLIGHTS} />
+                </div>
               </div>
 
               <ProjectShowcase project={project} beat={beat} entered={stageInView} />
-            </div>
-
-            <div className="fp-facts">
-              <ProjectHighlights items={HIGHLIGHTS} />
             </div>
           </div>
         </div>

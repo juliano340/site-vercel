@@ -230,6 +230,14 @@ const HeroSectionView = () => {
     setStarted(true);
   };
 
+  // Sair do hero pelo CTA também desliga o áudio na hora. O usuário pode
+  // religar pelo botão de som quando voltar.
+  const handleProjectsClick = (event) => {
+    typingSound.setEnabled(false);
+    setSoundOn(false);
+    scrollToSection(event, PROJECTS_ID);
+  };
+
   // Reinicia a abertura do zero (sem passar pela tela de play de novo).
   const restartIntro = useCallback(() => {
     window.clearTimeout(glitchTimer.current);
@@ -288,23 +296,24 @@ const HeroSectionView = () => {
 
   useEffect(() => () => window.clearTimeout(glitchTimer.current), []);
 
-  // O tema ambiente pertence ao hero: quando a pessoa rola para o case,
-  // ele abaixa; ao voltar, sobe de novo (se o som estiver ligado).
+  // O tema ambiente pertence ao hero. Ao sair do vídeo/hero, o áudio é
+  // desligado de vez (não apenas pausado): nada de música no case.
   useEffect(() => {
     const el = heroRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) typingSound.resumeAmbience?.();
-        else typingSound.pauseAmbience?.();
+        if (!entry.isIntersecting) {
+          typingSound.setEnabled(false);
+          setSoundOn(false);
+        }
       },
       { threshold: 0.2 },
     );
     observer.observe(el);
     return () => {
       observer.disconnect();
-      // Ao sair da home, o tema não deve continuar tocando sem controle.
-      typingSound.pauseAmbience?.();
+      typingSound.setEnabled(false);
     };
   }, []);
 
@@ -431,7 +440,7 @@ const HeroSectionView = () => {
                 <div className="hk-actions mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-x-7 lg:mt-8">
                   <a
                     href={PROJECTS_HREF}
-                    onClick={(event) => scrollToSection(event, PROJECTS_ID)}
+                    onClick={handleProjectsClick}
                     className={`${HOME_BUTTON} group w-full justify-center sm:w-auto`}
                   >
                     Ver projetos

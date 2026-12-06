@@ -43,6 +43,9 @@ pipeline antigo de scrub/one-shot; o hero atual usa loop ambiente).
   desincroniza a digitação): o início é o clique em Iniciar ou no botão de som.
 - O arquivo do tema é **pré-carregado** no mount e no hover/foco do Iniciar,
   sem tocar nada; assim a música entra junto com a digitação no clique.
+- **Sair do hero** (o case começa a cobrir a cena) ou clicar em **Ver projetos**
+  desliga o áudio de vez (`setEnabled(false)`), não apenas pausa. Voltar ao
+  hero não religa sozinho; o botão de som precisa ser acionado.
 - O botão de som só fica **verde quando o `AudioContext` está `running`**
   (`isActive`), não apenas pela preferência. `subscribeActive` mantém esse
   estado em dia.

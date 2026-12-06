@@ -28,10 +28,11 @@ com captura de demonstração e uma história em três beats.
       ├─ .fp-ghost      ("problema." → "virada." → "resultado.")
       └─ .fp-stage-inner
          ├─ FeaturedHeader
-         ├─ .fp-grid    (história + CTA | iPhone)
-         └─ .fp-facts   (3 fatos do produto)
+         └─ .fp-grid    (história + CTA + fatos | iPhone)
 ```
 
+- No desktop os fatos viram uma **lista vertical** na coluna esquerda; no
+  celular continuam como uma faixa compacta depois do CTA.
 - **Desktop**: `position: sticky` puro; o scroll do usuário move o progresso
   0..1 e os beats trocam em `1/3` e `2/3`. Nada de wheel hijack.
 - **Toque**: sem pin; o fluxo é normal e um timeout de 4,8 s troca o beat.

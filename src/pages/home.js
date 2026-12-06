@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import SEO from '@/pages/components/SEO';
 import HeroSectionView from '@/pages/components/HeroSectionView';
 import FeaturedProject from '@/pages/components/FeaturedProject';
@@ -6,6 +7,7 @@ import GitHubActivity from '@/pages/components/GitHubActivity';
 import ExperienceTimeline from '@/pages/components/ExperienceTimeline';
 import CtaSection from '@/pages/components/CtaSection';
 import useInView from '@/lib/useInView';
+import typingSound from '@/lib/typingSound';
 
 // Hero e case dividem a mesma "cena": o hero fica preso no topo e o case
 // sobe por cima como uma folha. Quando a folha cobre a tela, o hero
@@ -16,6 +18,12 @@ const SceneIntro = () => {
     threshold: 0,
     once: false,
   });
+
+  // Ao sair do hero/vídeo (a folha do case começa a cobrir a cena), o
+  // áudio do hero é desligado de vez — não fica tocando no case.
+  useEffect(() => {
+    if (covering) typingSound.setEnabled(false);
+  }, [covering]);
 
   return (
     <div className={`scene-intro${covering ? ' is-covering' : ''}`}>
