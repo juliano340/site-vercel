@@ -155,6 +155,7 @@ const HeroSectionView = () => {
   const [soundOn, setSoundOn] = useState(false);
   const [soundPulse, setSoundPulse] = useState(false);
   const [started, setStarted] = useState(false);
+  const [autoReplay, setAutoReplay] = useState(false);
   const [glitching, setGlitching] = useState(false);
   const [glitchReady, setGlitchReady] = useState(false);
   const [scrollHint, setScrollHint] = useState(false);
@@ -229,6 +230,33 @@ const HeroSectionView = () => {
     setStarted(true);
   };
 
+  // Reinicia a abertura do zero (sem passar pela tela de play de novo).
+  const restartIntro = useCallback(() => {
+    window.clearTimeout(glitchTimer.current);
+    setStep(0);
+    setLeaving(false);
+    setFinalPhase(0);
+    setGlitchReady(false);
+    setGlitching(false);
+    setScrollHint(false);
+    typingSound.startCue();
+  }, []);
+
+  // Com o replay ligado, depois que a assinatura fica parada alguns
+  // segundos, a abertura começa de novo.
+  useEffect(() => {
+    if (!autoReplay || !done || finalPhase < 2) return undefined;
+    const id = window.setTimeout(restartIntro, 5000);
+    return () => window.clearTimeout(id);
+  }, [autoReplay, done, finalPhase, restartIntro]);
+
+  const toggleReplay = () => {
+    const next = !autoReplay;
+    setAutoReplay(next);
+    // Se já terminou, liga o replay já reiniciando na hora.
+    if (next && done && finalPhase >= 2) restartIntro();
+  };
+
   // Só libera o glitch quando toda a assinatura (incluindo o texto de
   // apoio e os botões) terminou de entrar e assentou.
   useEffect(() => {
@@ -247,15 +275,16 @@ const HeroSectionView = () => {
   }, [done, glitchReady]);
 
   // Alguns segundos depois da assinatura pronta, dá um puxão sutil para
-  // cima no bloco do hero, convidando a rolar.
+  // cima no bloco do hero, convidando a rolar. Com o replay ligado, não
+  // faz sentido: a abertura vai recomeçar sozinha.
   useEffect(() => {
-    if (finalPhase < 2) return undefined;
+    if (finalPhase < 2 || autoReplay) return undefined;
     const id = window.setTimeout(() => {
       if (document.hidden || window.scrollY > 80) return;
       setScrollHint(true);
     }, 3200);
     return () => window.clearTimeout(id);
-  }, [finalPhase]);
+  }, [finalPhase, autoReplay]);
 
   useEffect(() => () => window.clearTimeout(glitchTimer.current), []);
 
@@ -420,6 +449,28 @@ const HeroSectionView = () => {
               ) : (
                 <path d="m15.7 9.3 5 5.4m0-5.4-5 5.4" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
               )}
+            </svg>
+          </button>
+          <button
+            type="button"
+            onClick={toggleReplay}
+            aria-pressed={autoReplay}
+            aria-label={autoReplay ? 'Desativar repetição automática' : 'Ativar repetição automática'}
+            title="Repetir a abertura automaticamente"
+            className={`hk-sound${autoReplay ? ' hk-replay-spin' : ''}`}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-[18px] w-[18px]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M20 11a8 8 0 1 0-2.3 5.7" />
+              <path d="M20 4v7h-7" />
             </svg>
           </button>
         </div>
