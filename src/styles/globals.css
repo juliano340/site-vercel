@@ -494,7 +494,6 @@ body {
 .fp-section {
     position: relative;
     z-index: 1;
-    margin-top: -2rem;
 }
 
 .fp-track {
@@ -1321,10 +1320,6 @@ body {
 
 /* ── Mobile: uma coluna, fluxo normal ────────────── */
 @media (max-width: 1023px) {
-    .fp-section {
-        margin-top: -1rem;
-    }
-
     .fp-stage {
         border-radius: 1.5rem 1.5rem 0 0;
     }
