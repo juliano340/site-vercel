@@ -867,6 +867,29 @@ body {
     }
 }
 
+/* Convite sutil para rolar: alguns segundos depois da assinatura, o
+   bloco do hero sobe um pouco e volta. */
+.hk-scroll-hint {
+    animation: hk-scroll-hint 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform;
+}
+
+@keyframes hk-scroll-hint {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    32% {
+        transform: translateY(-9px);
+    }
+    58% {
+        transform: translateY(3px);
+    }
+    78% {
+        transform: translateY(0);
+    }
+}
+
 /* Glitch do texto sincronizado com a emenda do vídeo: tranco + separação
    RGB por ~0,44s, no mesmo instante do som de estática. */
 .hk-glitching {

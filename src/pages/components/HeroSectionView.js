@@ -157,6 +157,7 @@ const HeroSectionView = () => {
   const [started, setStarted] = useState(false);
   const [glitching, setGlitching] = useState(false);
   const [glitchReady, setGlitchReady] = useState(false);
+  const [scrollHint, setScrollHint] = useState(false);
   const glitchTimer = useRef(0);
 
   // O botão só fica verde quando o AudioContext está de fato tocando.
@@ -228,6 +229,17 @@ const HeroSectionView = () => {
     glitchTimer.current = window.setTimeout(() => setGlitching(false), 440);
   }, [done, glitchReady]);
 
+  // Alguns segundos depois da assinatura pronta, dá um puxão sutil para
+  // cima no bloco do hero, convidando a rolar.
+  useEffect(() => {
+    if (finalPhase < 2) return undefined;
+    const id = window.setTimeout(() => {
+      if (document.hidden || window.scrollY > 80) return;
+      setScrollHint(true);
+    }, 3200);
+    return () => window.clearTimeout(id);
+  }, [finalPhase]);
+
   useEffect(() => () => window.clearTimeout(glitchTimer.current), []);
 
   const scene = SCENES[step];
@@ -247,7 +259,10 @@ const HeroSectionView = () => {
 
       {/* ── Conteúdo: bloco à direita, texto à esquerda (desktop);
              parte inferior da tela no celular ──── */}
-      <div className={`${HOME_CONTAINER} relative z-20 flex flex-1 items-end pb-14 sm:pb-20 lg:items-center lg:justify-end lg:pb-0`}>
+      <div
+        className={`${HOME_CONTAINER} relative z-20 flex flex-1 items-end pb-14 sm:pb-20 lg:items-center lg:justify-end lg:pb-0${scrollHint ? ' hk-scroll-hint' : ''}`}
+        onAnimationEnd={() => setScrollHint(false)}
+      >
         {/* As duas camadas dividem a mesma célula: a assinatura reserva a
             altura desde o início, então a cena não "pula" ao terminar. */}
         <div className={`grid w-full items-end lg:max-w-xl${glitching && glitchReady ? ' hk-glitching' : ''}`}>
