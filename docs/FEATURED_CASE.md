@@ -14,9 +14,9 @@ com captura de demonstração e uma história em três beats.
   volta ao normal.
 - O iPhone entra de fora da cena: no desktop vem da direita (`--fp-in-x: 50vw`),
   no celular sobe de baixo (`--fp-in-y: 32vh`), com o mesmo easing de mola.
-- Essas duas transições são únicas (não são loops) e continuam ativas mesmo com
-  `prefers-reduced-motion`; o resto da cena (fades, ghost, zoom por beat) fica
-  estático nesse modo.
+- As transições únicas de cena (entrada do case, recuo do hero, câmera,
+  crossfade de telas, troca de fundo, ghost e manchete) continuam ativas mesmo
+  com `prefers-reduced-motion`; só o float do aparelho fica mais lento.
 
 ## Estrutura
 
@@ -35,14 +35,17 @@ com captura de demonstração e uma história em três beats.
 - **Desktop**: `position: sticky` puro; o scroll do usuário move o progresso
   0..1 e os beats trocam em `1/3` e `2/3`. Nada de wheel hijack.
 - **Toque**: sem pin; o fluxo é normal e um timeout de 4,8 s troca o beat.
-- **prefers-reduced-motion**: o pin continua (é scroll do usuário), mas zoom da
-  tela, fades, ghost e transições de cor são desligados. O conteúdo continua
-  navegável e os três beats aparecem um por vez.
+- **prefers-reduced-motion**: o pin continua (é scroll do usuário). As
+  transições de cena continuam suaves (fundo, câmera, crossfade das telas,
+  ghost e manchete), mas nada pisca nem faz loop rápido; o float do iPhone
+  fica mais lento. O conteúdo segue navegável e os três beats aparecem um por vez.
 - **Cores**: o stage troca de `#f5f5f7` para `#0a0b0d` no beat 1 e volta no
   beat 2. Tudo usa variáveis `--fp-*` para texto/borda/acento acompanharem.
-- **iPhone**: captura demo `public/images/finly-demo.webp` (390×780, conta
-  demo do repositório Finly). A imagem nunca usa dados reais.
-- **Câmera**: `.fp-phone-shot` escala 1 → 1.08 → 1.14 por beat.
+- **iPhone**: três capturas demo em `public/images/finly-dashboard.webp`,
+  `finly-transactions.webp` e `finly-consolidado.webp` (390×780, conta demo do
+  repositório Finly). A imagem nunca usa dados reais.
+- **Câmera**: as telas trocam com crossfade; o aparelho tem deslocamento,
+  rotação e escala por beat + float lento. Sem o zoom antigo que cortava a tela.
 
 ## Arquivos
 
@@ -71,10 +74,11 @@ com captura de demonstração e uma história em três beats.
 ## Som
 
 O tema instrumental do hero (`public/audio/hero-theme.webm` + `.mp3`) é
-carregado por `src/lib/typingSound.js` só depois do gesto "Iniciar":
+pré-carregado por `src/lib/typingSound.js` (sem tocar) e só começa depois do
+gesto "Iniciar":
 
 - loop de 48 s, mixado a ~-19 LUFS e tocado com ganho 0.4;
 - fade-in de 1,2 s e fade-out de 0,6 s no botão de som;
 - pausa quando o hero sai da viewport (IntersectionObserver) e quando a aba
   fica oculta; retoma ao voltar;
-- "Sem som" nunca carrega o arquivo.
+- "Sem som" não toca o arquivo; o tema pode ter sido pré-carregado.

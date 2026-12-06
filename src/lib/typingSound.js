@@ -2,11 +2,9 @@
 // dependências. Cada tecla é um clique mecânico em duas camadas: um
 // estalo agudo muito curto (o contato da tecla) e um corpo grave que
 // decai rápido (a caixa do teclado). Cada tecla varia um pouco de tom e
-// de intensidade, para não soar como metralhadora. O navegador só libera
-// AudioContext depois de um gesto do usuário: a escolha fica no
-// localStorage e o contexto é destravado no primeiro clique/tecla/roda.
-const STORAGE_KEY = 'hero-typing-sound';
-
+// de intensidade, para não soar como metralhadora. O áudio nasce
+// desligado: o gesto "Iniciar" liga música + digitação juntos; "Sem som"
+// mantém tudo mudo e o botão de som controla depois.
 let ctx = null;
 let master = null;
 let enabled = false;
@@ -21,19 +19,38 @@ const THEME_URLS = ['/audio/hero-theme.webm', '/audio/hero-theme.mp3'];
 const THEME_LEVEL = 0.4;
 let theme = null;
 let themeToken = 0;
+let themeDataPromise = null;
+let themeBuffer = null;
 
-async function loadThemeBuffer(audio) {
-  for (const url of THEME_URLS) {
-    try {
-      const response = await fetch(url);
-      if (!response.ok) continue;
-      const data = await response.arrayBuffer();
-      return await audio.decodeAudioData(data);
-    } catch {
-      // Tenta o próximo formato (WebM/Opus → MP3).
-    }
+// Busca o arquivo uma única vez (o hero chama no mount e no hover do
+// "Iniciar"). O buffer fica em cache; o decode é rápido no clique.
+function loadThemeData() {
+  if (!themeDataPromise) {
+    themeDataPromise = (async () => {
+      for (const url of THEME_URLS) {
+        try {
+          const response = await fetch(url);
+          if (response.ok) return await response.arrayBuffer();
+        } catch {
+          // Tenta o próximo formato (WebM/Opus → MP3).
+        }
+      }
+      return null;
+    })();
   }
-  return null;
+  return themeDataPromise;
+}
+
+export function preloadTheme() {
+  loadThemeData();
+}
+
+async function getThemeBuffer(audio) {
+  if (themeBuffer) return themeBuffer;
+  const data = await loadThemeData();
+  if (!data) return null;
+  themeBuffer = await audio.decodeAudioData(data.slice(0));
+  return themeBuffer;
 }
 
 async function startTheme() {
@@ -53,7 +70,13 @@ async function startTheme() {
   const token = themeToken + 1;
   themeToken = token;
   theme = { loading: true, source: null, gain: null };
-  const buffer = await loadThemeBuffer(audio);
+  let buffer = null;
+  try {
+    buffer = await getThemeBuffer(audio);
+  } catch {
+    if (token === themeToken) theme = null;
+    return;
+  }
   if (token !== themeToken || !buffer || !enabled || audio.state !== 'running') {
     if (token === themeToken) theme = null;
     return;
@@ -165,15 +188,9 @@ function armUnlock() {
 }
 
 export function hydrate() {
-  let stored = null;
-  try {
-    stored = localStorage.getItem(STORAGE_KEY);
-  } catch {
-    stored = null;
-  }
-  // Som opt-in: só toca depois que a pessoa clica no botão. Assim o áudio
-  // começa junto com a digitação, sem entrar no meio e desafinar o ritmo.
-  enabled = stored === '1';
+  // O áudio nasce desligado em toda visita. Quem liga é o gesto
+  // "Iniciar" (música + digitação juntos); "Sem som" não toca nada.
+  enabled = false;
 
   if (!visibilityArmed && typeof document !== 'undefined') {
     visibilityArmed = true;
@@ -200,11 +217,6 @@ export function isEnabled() {
 // Tenta alternar. Devolve true só se o contexto ficou tocando de fato.
 export async function setEnabled(next) {
   enabled = next;
-  try {
-    localStorage.setItem(STORAGE_KEY, next ? '1' : '0');
-  } catch {
-    // Sem localStorage (modo privado restrito): a escolha vale só nesta visita.
-  }
   if (!next) {
     stopTheme();
     notifyActive();
@@ -422,6 +434,7 @@ const typingSound = {
   pop,
   featuredIn,
   beat,
+  preloadTheme,
   pauseAmbience,
   resumeAmbience,
 };

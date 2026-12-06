@@ -36,10 +36,13 @@ pipeline antigo de scrub/one-shot; o hero atual usa loop ambiente).
 
 ## Áudio — regras que não podem quebrar
 
-- **Opt-in:** começa desligado; a preferência fica em `localStorage`
-  (`hero-typing-sound`).
+- **Opt-in:** começa desligado em toda visita; não restaura preferência do
+  `localStorage`. **Iniciar** liga música + digitação juntos; **Sem som** fica
+  mudo; o botão de som controla depois.
 - O navegador **exige gesto**. Não iniciar o áudio em qualquer gesto (isso
   desincroniza a digitação): o início é o clique em Iniciar ou no botão de som.
+- O arquivo do tema é **pré-carregado** no mount e no hover/foco do Iniciar,
+  sem tocar nada; assim a música entra junto com a digitação no clique.
 - O botão de som só fica **verde quando o `AudioContext` está `running`**
   (`isActive`), não apenas pela preferência. `subscribeActive` mantém esse
   estado em dia.

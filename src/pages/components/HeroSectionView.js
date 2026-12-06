@@ -166,6 +166,7 @@ const HeroSectionView = () => {
     const frame = window.requestAnimationFrame(() => {
       typingSound.hydrate();
       setSoundOn(typingSound.isActive());
+      typingSound.preloadTheme?.();
     });
     const unsubscribe = typingSound.subscribeActive(setSoundOn);
     return () => {
@@ -340,6 +341,8 @@ const HeroSectionView = () => {
               <button
                 type="button"
                 onClick={startWithSound}
+                onPointerEnter={() => typingSound.preloadTheme?.()}
+                onFocus={() => typingSound.preloadTheme?.()}
                 className="hk-start-btn mono-focus-ring mono-button-primary inline-flex min-h-12 items-center gap-2 px-6"
                 aria-label="Iniciar a abertura com som"
               >
