@@ -829,8 +829,8 @@ body {
    leitor de tela (aria-pressed); na tela, um pulso curto confirma o clique. */
 .hk-sound {
     display: inline-flex;
-    height: 1.75rem;
-    width: 1.75rem;
+    height: 1.875rem;
+    width: 1.875rem;
     align-items: center;
     justify-content: center;
     padding: 0;
@@ -864,6 +864,45 @@ body {
     }
     45% {
         transform: scale(1.28);
+    }
+}
+
+/* Glitch do texto sincronizado com a emenda do vídeo: tranco + separação
+   RGB por ~0,44s, no mesmo instante do som de estática. */
+.hk-glitching {
+    animation: hk-text-glitch 0.44s steps(3, end);
+    will-change: transform, filter;
+}
+
+@keyframes hk-text-glitch {
+    0%,
+    100% {
+        transform: translate(0);
+        filter: none;
+    }
+    10% {
+        transform: translate(-2px, 1px) skewX(-2deg);
+        filter: drop-shadow(2px 0 #ff2d55) drop-shadow(-2px 0 #00e5ff);
+    }
+    24% {
+        transform: translate(2px, -1px) skewX(1.5deg);
+        filter: drop-shadow(-3px 0 #ff2d55) drop-shadow(3px 0 #00e5ff);
+    }
+    38% {
+        transform: translate(-1px, 0);
+        filter: drop-shadow(1px 0 #ff2d55) drop-shadow(-1px 0 #00e5ff);
+    }
+    52% {
+        transform: translate(1px, 1px) skewX(-1deg);
+        filter: none;
+    }
+    66% {
+        transform: translate(-2px, 0);
+        filter: drop-shadow(2px 0 #ff2d55) drop-shadow(-2px 0 #00e5ff);
+    }
+    82% {
+        transform: translate(0);
+        filter: none;
     }
 }
 

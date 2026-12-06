@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 // Loop ambiente: o vídeo roda sozinho, sem pin e sem scrub.
 // Poster é o LCP; o vídeo entra depois, em idle, para não competir
@@ -10,14 +9,33 @@ const SRC_DESKTOP = '/video/hero/hero-ambient-v2.webm';
 const SRC_MOBILE = '/video/hero/hero-ambient-720-v2.webm';
 const SRC_DESKTOP_MP4 = '/video/hero/hero-ambient-v2.mp4';
 const SRC_MOBILE_MP4 = '/video/hero/hero-ambient-720-v2.mp4';
-const POSTER = '/video/hero/hero-ambient-poster-v2.webp';
 
 // Botar autoplay pra funcionar exige muted + playsInline; o retry no
 // canplay cobre o caso do Safari em economia de energia, que recusa o
 // play() inicial e libera quando o usuário volta a interagir.
-const HeroVideoAmbient = () => {
+const HeroVideoAmbient = ({ onGlitch }) => {
   const videoRef = useRef(null);
   const [visible, setVisible] = useState(false);
+  const onGlitchRef = useRef(onGlitch);
+  const playedOnceRef = useRef(false);
+  const lastGlitchRef = useRef(0);
+
+  useEffect(() => {
+    onGlitchRef.current = onGlitch;
+  }, [onGlitch]);
+
+  const fireGlitch = useCallback(() => {
+    const now = window.performance.now();
+    if (now - lastGlitchRef.current < 1500) return;
+    lastGlitchRef.current = now;
+    onGlitchRef.current?.();
+  }, []);
+
+  const handlePlaying = () => {
+    if (playedOnceRef.current) return;
+    playedOnceRef.current = true;
+    fireGlitch();
+  };
 
   // ── Carregamento preguiçoso: nunca compete com o primeiro paint ──
   useEffect(() => {
@@ -84,6 +102,38 @@ const HeroVideoAmbient = () => {
     };
   }, []);
 
+  // O clipe tem o efeito de glitch na emenda do loop. Avisa o texto/som
+  // quando entra nos últimos 300ms e quando o vídeo dá a volta.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return undefined;
+
+    let frame = 0;
+    let lastTime = 0;
+    let firedForEnd = false;
+
+    const tick = () => {
+      if (!video.paused && !document.hidden) {
+        const duration = video.duration || 0;
+        const time = video.currentTime;
+
+        if (lastTime > 1 && time + 1 < lastTime) {
+          fireGlitch();
+          firedForEnd = false;
+        } else if (duration && time > duration - 0.3 && !firedForEnd) {
+          firedForEnd = true;
+          fireGlitch();
+        }
+        if (duration && time < duration - 0.5) firedForEnd = false;
+        lastTime = time;
+      }
+      frame = window.requestAnimationFrame(tick);
+    };
+
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+  }, [fireGlitch]);
+
   // Safari em economia de energia recusa o primeiro play: tenta de novo
   // quando os dados chegam e a aba está visível.
   const handleCanPlay = () => {
@@ -95,17 +145,18 @@ const HeroVideoAmbient = () => {
 
   return (
     <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-background">
-      <Image
-        src={POSTER}
+      {/* Poster estático (mesmo srcSet de tamanhos, servido direto pelo CDN):
+          evita o otimizador de imagens no LCP e já sai com cache imutável. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/video/hero/hero-ambient-poster-v2-1280.webp"
+        srcSet="/video/hero/hero-ambient-poster-v2-640.webp 640w, /video/hero/hero-ambient-poster-v2-960.webp 960w, /video/hero/hero-ambient-poster-v2-1280.webp 1280w, /video/hero/hero-ambient-poster-v2.webp 1920w"
+        sizes="100vw"
         alt=""
-        fill
-        priority
         loading="eager"
         fetchPriority="high"
         decoding="sync"
-        quality={75}
-        sizes="100vw"
-        className="hk-media object-cover"
+        className="hk-media absolute inset-0 h-full w-full object-cover"
       />
 
       <video
@@ -116,6 +167,7 @@ const HeroVideoAmbient = () => {
         aria-hidden="true"
         preload="none"
         disablePictureInPicture
+        onPlaying={handlePlaying}
         onCanPlay={handleCanPlay}
         onLoadedData={() => setVisible(true)}
         className="hk-media absolute inset-0 h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none"

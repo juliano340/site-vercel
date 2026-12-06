@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
 import { HOME_CONTAINER, HOME_BUTTON } from '@/lib/homePresentation';
 import { scrollToY, stopScroll } from '@/lib/smoothScroll';
 import HeroVideoAmbient from '@/pages/components/HeroVideoAmbient';
@@ -154,23 +154,18 @@ const HeroSectionView = () => {
   const [finalPhase, setFinalPhase] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
   const [soundPulse, setSoundPulse] = useState(false);
+  const [glitching, setGlitching] = useState(false);
+  const glitchTimer = useRef(0);
 
-  // Escolha de som persistida de visitas anteriores.
+  // Escolha de som persistida de visitas anteriores. O visual segue a
+  // preferência (isEnabled), não o estado do AudioContext: na primeira
+  // visita o botão já nasce verde e o áudio destrava no primeiro gesto.
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       typingSound.hydrate();
-      setSoundOn(typingSound.isActive());
+      setSoundOn(typingSound.isEnabled());
     });
-    const onGesture = () => {
-      if (typingSound.isEnabled()) setSoundOn(typingSound.isActive());
-    };
-    window.addEventListener('pointerdown', onGesture);
-    window.addEventListener('keydown', onGesture);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener('pointerdown', onGesture);
-      window.removeEventListener('keydown', onGesture);
-    };
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   // Fim da digitação de uma cena: pausa, saída suave e próxima cena.
@@ -187,10 +182,23 @@ const HeroSectionView = () => {
   const toggleSound = async () => {
     setSoundPulse(true);
     window.setTimeout(() => setSoundPulse(false), 420);
-    const running = await typingSound.setEnabled(!soundOn);
-    setSoundOn(running);
-    if (running) typingSound.tick(); // feedback imediato do destrave
+    const next = !soundOn;
+    setSoundOn(next); // feedback imediato: o visual segue a preferência
+    const running = await typingSound.setEnabled(next);
+    setSoundOn(typingSound.isEnabled());
+    if (next && running) typingSound.tick(); // feedback imediato do destrave
   };
+
+  // Glitch sincronizado com a emenda do vídeo: som de estática + tranco
+  // curto no texto. O vídeo só dispara quando está tocando e visível.
+  const handleGlitch = useCallback(() => {
+    typingSound.glitch();
+    setGlitching(true);
+    window.clearTimeout(glitchTimer.current);
+    glitchTimer.current = window.setTimeout(() => setGlitching(false), 440);
+  }, []);
+
+  useEffect(() => () => window.clearTimeout(glitchTimer.current), []);
 
   const scene = SCENES[step];
 
@@ -205,14 +213,14 @@ const HeroSectionView = () => {
         </style>
       </noscript>
       {/* ── Vídeo: loop ambiente em todas as telas (scrim embutido) ── */}
-      <HeroVideoAmbient />
+      <HeroVideoAmbient onGlitch={handleGlitch} />
 
       {/* ── Conteúdo: bloco à direita, texto à esquerda (desktop);
              parte inferior da tela no celular ──── */}
       <div className={`${HOME_CONTAINER} relative z-20 flex flex-1 items-end pb-14 sm:pb-20 lg:items-center lg:justify-end lg:pb-0`}>
         {/* As duas camadas dividem a mesma célula: a assinatura reserva a
             altura desde o início, então a cena não "pula" ao terminar. */}
-        <div className="grid w-full items-end lg:max-w-xl">
+        <div className={`grid w-full items-end lg:max-w-xl${glitching ? ' hk-glitching' : ''}`}>
 
           {/* Cena da abertura — sai do fluxo quando a assinatura entra */}
           {!done && scene && (
@@ -313,8 +321,19 @@ const HeroSectionView = () => {
           aria-label={soundOn ? 'Desativar som da digitação' : 'Ativar som da digitação'}
           className={`hk-sound${soundPulse ? ' hk-sound-pulse' : ''}`}
         >
-          <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 fill-current">
-            <path d="M8 2.5 4.5 5.5H2v5h2.5L8 13.5v-11Z" />
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]">
+            <path
+              fill="currentColor"
+              d="M11.2 3.6 6.9 7.2H4.1c-.6 0-1.1.5-1.1 1.1v7.4c0 .6.5 1.1 1.1 1.1h2.8l4.3 3.6c.7.6 1.8.1 1.8-.9V4.5c0-1-1.1-1.5-1.8-.9Z"
+            />
+            {soundOn ? (
+              <>
+                <path d="M15.3 8.9a4.3 4.3 0 0 1 0 6.2" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+                <path d="M18.1 6.1a8.3 8.3 0 0 1 0 11.8" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+              </>
+            ) : (
+              <path d="m15.7 9.3 5 5.4m0-5.4-5 5.4" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+            )}
           </svg>
         </button>
       </div>

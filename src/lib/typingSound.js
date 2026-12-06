@@ -47,14 +47,26 @@ function armUnlock() {
 }
 
 export function hydrate() {
+  let stored = null;
   try {
-    enabled = localStorage.getItem(STORAGE_KEY) === '1';
+    stored = localStorage.getItem(STORAGE_KEY);
   } catch {
-    enabled = false;
+    stored = null;
   }
+  // Primeira visita: som ligado por padrão. Quem desligou fica desligado.
+  enabled = stored === null ? true : stored === '1';
   if (enabled) {
     const audio = getContext();
-    if (!audio || audio.state !== 'running') armUnlock();
+    if (!audio) {
+      enabled = false;
+      return false;
+    }
+    if (audio.state !== 'running') {
+      // Melhor esforço: alguns navegadores liberam sem gesto. Se não,
+      // o primeiro clique/toque/tecla destrava (armUnlock).
+      audio.resume().catch(() => {});
+      if (audio.state !== 'running') armUnlock();
+    }
   }
   return enabled;
 }
@@ -144,6 +156,34 @@ export function tick() {
   });
 }
 
-const typingSound = { hydrate, isEnabled, isActive, setEnabled, tick };
+// Estouro curto de estática para a emenda do vídeo do hero: alguns
+// estalos filtrados + um corpo grave, como uma falha de sinal.
+export function glitch() {
+  if (!enabled) return;
+  const audio = getContext();
+  if (!audio || audio.state !== 'running') return;
+
+  const when = audio.currentTime;
+
+  playNoise(audio, when, {
+    filter: 'lowpass',
+    frequency: 240 + Math.random() * 80,
+    q: 0.7,
+    decay: 0.16,
+    level: 0.14,
+  });
+
+  for (let i = 0; i < 5; i += 1) {
+    playNoise(audio, when + i * 0.032 + Math.random() * 0.012, {
+      filter: 'bandpass',
+      frequency: 800 + Math.random() * 2400,
+      q: 0.8 + Math.random() * 0.8,
+      decay: 0.018 + Math.random() * 0.02,
+      level: 0.08 + Math.random() * 0.07,
+    });
+  }
+}
+
+const typingSound = { hydrate, isEnabled, isActive, setEnabled, tick, glitch };
 
 export default typingSound;
