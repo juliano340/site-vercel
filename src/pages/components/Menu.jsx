@@ -87,10 +87,12 @@ export default function Menu() {
         return router.pathname === href;
     };
 
-    const linkStyle = (active) => ({
+    const linkStyle = (active, accentActive = false) => ({
         fontSize: '0.875rem',
         fontWeight: active ? 700 : 400,
-        color: active ? 'var(--color-text)' : 'var(--color-muted)',
+        color: active
+            ? (accentActive ? 'var(--color-accent)' : 'var(--color-text)')
+            : 'var(--color-muted)',
         textDecoration: 'none',
     });
 
@@ -217,7 +219,7 @@ export default function Menu() {
                                         href={item.href}
                                         prefetch={false}
                                         className="mono-focus-ring relative px-4 py-2 transition-all duration-300 flex items-center gap-2"
-                                        style={{ ...linkStyle(isActive(item.href)) }}
+                                        style={{ ...linkStyle(isActive(item.href), true) }}
                                         onMouseEnter={(e) => {
                                             if (!isActive(item.href)) {
                                                 e.currentTarget.style.color = 'var(--color-text)';
