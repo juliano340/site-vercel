@@ -1,5 +1,8 @@
 # Hero em vídeo — pipeline de encode
 
+> ⚠️ Documento do pipeline antigo (scrub/one-shot). O hero atual usa loop ambiente.
+> Decisões e áudio atuais: [HERO_EXPERIENCE.md](HERO_EXPERIENCE.md).
+
 O hero usa um vídeo gerado por IA com **dois regimes**:
 
 | Onde | Asset | Comportamento |
