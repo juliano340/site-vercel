@@ -169,6 +169,116 @@ export function tick() {
   });
 }
 
-const typingSound = { hydrate, isEnabled, isActive, subscribeActive, setEnabled, tick };
+// Whoosh sintetizado: ruído com filtro varrendo a frequência e pan
+// passando de um lado para o outro. É a base dos efeitos de cena.
+function whoosh(audio, when, { duration = 0.35, from = 300, to = 1800, level = 0.07, panFrom = 0, panTo = 0 } = {}) {
+  const length = Math.ceil(audio.sampleRate * duration);
+  const buffer = audio.createBuffer(1, length, audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
+
+  const source = audio.createBufferSource();
+  source.buffer = buffer;
+
+  const filter = audio.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.value = 0.9;
+  filter.frequency.setValueAtTime(from, when);
+  filter.frequency.exponentialRampToValueAtTime(to, when + duration);
+
+  const gain = audio.createGain();
+  gain.gain.setValueAtTime(0.0001, when);
+  gain.gain.exponentialRampToValueAtTime(level, when + duration * 0.45);
+  gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+
+  source.connect(filter);
+
+  if (audio.createStereoPanner) {
+    const panner = audio.createStereoPanner();
+    panner.pan.setValueAtTime(panFrom, when);
+    panner.pan.linearRampToValueAtTime(panTo, when + duration);
+    filter.connect(panner);
+    panner.connect(gain);
+  } else {
+    filter.connect(gain);
+  }
+
+  gain.connect(master);
+  source.start(when);
+}
+
+function tone(audio, when, { from, to, duration = 0.3, level = 0.04, type = 'sine' }) {
+  const osc = audio.createOscillator();
+  osc.type = type;
+  osc.frequency.setValueAtTime(from, when);
+  if (to) osc.frequency.exponentialRampToValueAtTime(to, when + duration);
+
+  const gain = audio.createGain();
+  gain.gain.setValueAtTime(0.0001, when);
+  gain.gain.exponentialRampToValueAtTime(level, when + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+
+  osc.connect(gain);
+  gain.connect(master);
+  osc.start(when);
+  osc.stop(when + duration + 0.03);
+}
+
+// Entrada da experiência: um whoosh maior + um grave curto.
+export function startCue() {
+  if (!enabled) return;
+  const audio = getContext();
+  if (!audio || audio.state !== 'running') return;
+  const when = audio.currentTime;
+  whoosh(audio, when, { duration: 0.55, from: 260, to: 2200, level: 0.09, panFrom: -0.2, panTo: 0.2 });
+  tone(audio, when, { from: 110, to: 70, duration: 0.3, level: 0.05 });
+}
+
+// Troca de cena: whoosh curto atravessando a tela.
+export function sceneIn() {
+  if (!enabled) return;
+  const audio = getContext();
+  if (!audio || audio.state !== 'running') return;
+  whoosh(audio, audio.currentTime, {
+    duration: 0.34,
+    from: 260,
+    to: 1700,
+    level: 0.07,
+    panFrom: -0.55,
+    panTo: 0.55,
+  });
+}
+
+// Assinatura pronta: whoosh mais grave + acorde baixo e curto.
+export function land() {
+  if (!enabled) return;
+  const audio = getContext();
+  if (!audio || audio.state !== 'running') return;
+  const when = audio.currentTime;
+  whoosh(audio, when, { duration: 0.5, from: 220, to: 1000, level: 0.07, panFrom: 0.3, panTo: -0.3 });
+  tone(audio, when, { from: 196, duration: 0.55, level: 0.045 });
+  tone(audio, when, { from: 294, duration: 0.5, level: 0.03 });
+}
+
+// Botões entrando: um whoosh curtinho.
+export function pop() {
+  if (!enabled) return;
+  const audio = getContext();
+  if (!audio || audio.state !== 'running') return;
+  whoosh(audio, audio.currentTime, { duration: 0.18, from: 600, to: 1300, level: 0.05 });
+}
+
+const typingSound = {
+  hydrate,
+  isEnabled,
+  isActive,
+  subscribeActive,
+  setEnabled,
+  tick,
+  startCue,
+  sceneIn,
+  land,
+  pop,
+};
 
 export default typingSound;

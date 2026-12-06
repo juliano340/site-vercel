@@ -175,6 +175,20 @@ const HeroSectionView = () => {
     };
   }, []);
 
+  // Whoosh a cada troca de cena (o texto novo entra deslizando).
+  useEffect(() => {
+    if (!started || step === 0) return;
+    typingSound.sceneIn();
+  }, [started, step]);
+
+  // Assinatura pronta: impacto baixo + whoosh dos botões entrando.
+  useEffect(() => {
+    if (finalPhase < 2) return undefined;
+    typingSound.land();
+    const id = window.setTimeout(() => typingSound.pop(), 540);
+    return () => window.clearTimeout(id);
+  }, [finalPhase]);
+
   // Fim da digitação de uma cena: pausa, saída suave e próxima cena.
   const finishScene = () => {
     window.setTimeout(() => {
@@ -202,7 +216,10 @@ const HeroSectionView = () => {
     window.setTimeout(() => setSoundPulse(false), 420);
     const running = await typingSound.setEnabled(true);
     setSoundOn(typingSound.isActive());
-    if (running) typingSound.tick();
+    if (running) {
+      typingSound.startCue();
+      typingSound.tick();
+    }
     setStarted(true);
   };
 
