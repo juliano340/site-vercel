@@ -340,7 +340,9 @@ const HeroSectionView = () => {
               className={`hk-scene col-start-1 row-start-1${leaving ? ' hk-leaving' : ''}`}
               aria-hidden="true"
             >
-              <span className="hk-kicker">{scene.kicker}</span>
+              <span className="hk-kicker">
+                <span className="hk-kicker-text" data-label={scene.kicker}>{scene.kicker}</span>
+              </span>
               <span className="hk-mask">
                 <TypedText text={scene.word} className="hk-word hk-type-line" onDone={finishScene} />
               </span>

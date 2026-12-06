@@ -752,6 +752,42 @@ body {
     }
 }
 
+/* Eco translúcido do kicker: uma cópia cresce para cima e some, como um
+   flash de sobreposição atrás/sobre o texto. */
+.hk-kicker-text {
+    position: relative;
+    display: inline-block;
+}
+
+.hk-kicker-text::after {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    transform-origin: center bottom;
+    animation: hk-kicker-echo 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+@keyframes hk-kicker-echo {
+    0% {
+        opacity: 0;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+    18% {
+        opacity: 0.45;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-18px) scale(1.04, 1.45);
+        filter: blur(1.5px);
+    }
+}
+
 .hk-mask {
     display: block;
     overflow: hidden;
