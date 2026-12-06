@@ -14,18 +14,21 @@ import { BEATS, BEAT_SPAN } from '@/lib/featuredStory';
 const HIGHLIGHTS = [
   {
     icon: 'chart',
+    short: 'Dashboard',
     title: 'Dashboard em tempo real',
-    text: 'Receitas, despesas e planejamento em uma visão só.',
+    text: 'Saldo, receitas, despesas e evolução do mês.',
   },
   {
-    icon: 'card',
-    title: 'Assinaturas com Stripe',
-    text: 'Planos free e premium com checkout integrado.',
+    icon: 'calendar',
+    short: 'Fechamento',
+    title: 'Fechamento mensal',
+    text: 'Pago, pendente e o mês fechando em uma tela.',
   },
   {
-    icon: 'shield',
-    title: 'Base segura',
-    text: 'Auth.js, Prisma e PostgreSQL.',
+    icon: 'building',
+    short: 'PF + PJ',
+    title: 'PF e PJ sem mistura',
+    text: 'Empresa e vida pessoal em espaços separados.',
   },
 ];
 
@@ -130,6 +133,7 @@ const FeaturedProject = () => {
                 <ProjectStory
                   beat={beat}
                   progress={pinned ? progress : null}
+                  entered={stageInView}
                   onSelect={handleSelect}
                 />
 

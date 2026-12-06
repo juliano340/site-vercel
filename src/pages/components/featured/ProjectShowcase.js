@@ -3,22 +3,25 @@ import useTilt from '@/lib/useTilt';
 
 const SCREENS = [
   {
+    src: '/images/finly-dashboard.webp',
     label: 'Visão geral',
     alt: 'Dashboard do Finly com saldo, receitas e despesas do mês',
   },
   {
-    label: 'Categorias',
-    alt: 'Tela de transações do Finly com categorias e valores',
+    src: '/images/finly-transactions.webp',
+    label: 'Transações',
+    alt: 'Tela de transações do Finly com receitas, despesas e categorias',
   },
   {
-    label: 'Planejamento',
-    alt: 'Tela de planejamento mensal do Finly',
+    src: '/images/finly-consolidado.webp',
+    label: 'Visão conjunta',
+    alt: 'Visão conjunta do Finly com resultado da empresa e da vida pessoal',
   },
 ];
 
 // Vitrine do Finly: o iPhone entra de fora da cena (direita no desktop,
-// baixo no celular), assenta no centro e a cada beat a câmera muda um
-// pouco. A tela usa uma captura de demonstração do app.
+// baixo no celular). Cada beat troca a captura dentro da tela com um
+// crossfade curto; a câmera do aparelho muda de leve.
 const ProjectShowcase = ({ project, beat = 0, entered = false }) => {
   const tilt = useTilt({ max: 5 });
   const screen = SCREENS[beat] || SCREENS[0];
@@ -29,7 +32,6 @@ const ProjectShowcase = ({ project, beat = 0, entered = false }) => {
     <div className="fp-showcase-wrap">
       <div
         className={`fp-showcase${entered ? ' is-entered' : ''}`}
-        data-beat={beat}
         onPointerMove={tilt.onPointerMove}
         onPointerLeave={tilt.onPointerLeave}
       >
@@ -47,16 +49,27 @@ const ProjectShowcase = ({ project, beat = 0, entered = false }) => {
                 <i /><i /><i />
               </span>
             </div>
-            <div className="fp-phone-shot">
-              <SmartImage
-                src="/images/finly-demo.webp"
-                alt={screen.alt}
-                width={390}
-                height={780}
-                sizes="(max-width: 1023px) 58vw, 320px"
-                className="h-full w-full object-contain object-top"
-              />
+
+            <div className="fp-phone-shots">
+              {SCREENS.map((item, index) => (
+                <div
+                  key={item.src}
+                  className={`fp-phone-shot${index === beat ? ' is-active' : ''}`}
+                  aria-hidden={index !== beat}
+                >
+                  <SmartImage
+                    src={item.src}
+                    alt={item.alt}
+                    width={390}
+                    height={780}
+                    sizes="(max-width: 1023px) 58vw, 320px"
+                    loading="eager"
+                    className="h-full w-full object-contain object-top"
+                  />
+                </div>
+              ))}
             </div>
+
             <span className="fp-glare" aria-hidden="true" />
           </div>
         </div>

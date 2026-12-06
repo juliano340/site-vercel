@@ -5,7 +5,7 @@ const projects = [
     imageUrl: '/images/finly.png',
     projectUrl: 'https://finly.juliano340.com/',
     repoUrl: 'https://github.com/juliano340/finly',
-    tags: ['Next.js', 'TypeScript', 'Prisma', 'PostgreSQL', 'Auth.js', 'Tailwind CSS', 'Stripe'],
+    tags: ['Next.js', 'TypeScript', 'Prisma', 'PostgreSQL', 'Auth.js', 'Tailwind CSS'],
     category: 'fullstack',
   },
   {

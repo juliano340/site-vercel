@@ -1,32 +1,27 @@
 import Reveal from '@/pages/components/Reveal';
 
-// Cabeçalho do case: número + label, título grande e atalho para a grade.
+// Cabeçalho do case: uma barra compacta. A manchete que muda fica na
+// história, então o topo não precisa de um título gigante.
 const FeaturedHeader = ({ project }) => {
   if (!project) return null;
 
   return (
     <header className="fp-header">
       <Reveal>
-        <div className="fp-kicker">
+        <div className="fp-casebar">
           <span className="fp-num">01</span>
-          <span>Projeto em destaque</span>
-          <span className="fp-kicker-line" aria-hidden="true" />
-        </div>
-      </Reveal>
-      <div className="fp-header-row">
-        <Reveal delay={0.08}>
-          <h2 id="featured-title" className="fp-title">
+          <span className="fp-case-label">Projeto em destaque</span>
+          <h2 id="featured-title" className="fp-wordmark">
             {project.title}
             <span className="fp-title-dot" aria-hidden="true">.</span>
           </h2>
-        </Reveal>
-        <Reveal delay={0.16}>
+          <span className="fp-casebar-line" aria-hidden="true" />
           <a href="#portfolio" className="fp-all-link">
             Todos os projetos
             <span aria-hidden="true">→</span>
           </a>
-        </Reveal>
-      </div>
+        </div>
+      </Reveal>
     </header>
   );
 };
