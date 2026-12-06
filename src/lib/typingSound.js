@@ -11,7 +11,98 @@ let ctx = null;
 let master = null;
 let enabled = false;
 let unlockArmed = false;
+let visibilityArmed = false;
 const activeListeners = new Set();
+
+// Tema instrumental do hero (loop de 48 s, ~-19 LUFS). Toca só com o som
+// ligado, bem abaixo dos cliques e whooshes. Fica em loop contínuo; quem
+// desliga o som faz fade-out, sem corte seco.
+const THEME_URLS = ['/audio/hero-theme.webm', '/audio/hero-theme.mp3'];
+const THEME_LEVEL = 0.4;
+let theme = null;
+let themeToken = 0;
+
+async function loadThemeBuffer(audio) {
+  for (const url of THEME_URLS) {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) continue;
+      const data = await response.arrayBuffer();
+      return await audio.decodeAudioData(data);
+    } catch {
+      // Tenta o próximo formato (WebM/Opus → MP3).
+    }
+  }
+  return null;
+}
+
+async function startTheme() {
+  if (!enabled) return;
+  const audio = getContext();
+  if (!audio || audio.state !== 'running') return;
+
+  if (theme?.source) {
+    const now = audio.currentTime;
+    theme.gain.gain.cancelScheduledValues(now);
+    theme.gain.gain.setValueAtTime(theme.gain.gain.value, now);
+    theme.gain.gain.linearRampToValueAtTime(THEME_LEVEL, now + 0.8);
+    return;
+  }
+  if (theme?.loading) return;
+
+  const token = themeToken + 1;
+  themeToken = token;
+  theme = { loading: true, source: null, gain: null };
+  const buffer = await loadThemeBuffer(audio);
+  if (token !== themeToken || !buffer || !enabled || audio.state !== 'running') {
+    if (token === themeToken) theme = null;
+    return;
+  }
+
+  const source = audio.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+
+  const gain = audio.createGain();
+  gain.gain.value = 0.0001;
+  source.connect(gain);
+  gain.connect(master);
+  source.start();
+  gain.gain.linearRampToValueAtTime(THEME_LEVEL, audio.currentTime + 1.2);
+  theme = { loading: false, source, gain };
+}
+
+function stopTheme() {
+  if (!theme) return;
+  const { source, gain } = theme;
+  const audio = getContext();
+  const now = audio?.currentTime ?? 0;
+  theme = null;
+  themeToken += 1;
+  if (!source || !gain) return;
+  try {
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.linearRampToValueAtTime(0.0001, now + 0.6);
+    source.stop(now + 0.65);
+  } catch {
+    // Fonte já parada: nada a fazer.
+  }
+}
+
+// O hero fica acima do resto da página: ao sair dele, o tema abaixa sem
+// parar a fonte (voltar é só subir o ganho de novo).
+export function pauseAmbience() {
+  if (!theme?.gain || !ctx) return;
+  const now = ctx.currentTime;
+  theme.gain.gain.cancelScheduledValues(now);
+  theme.gain.gain.setTargetAtTime(0.0001, now, 0.18);
+}
+
+export function resumeAmbience() {
+  if (!enabled || ctx?.state !== 'running') return;
+  startTheme();
+}
 
 function notifyActive() {
   const active = isActive();
@@ -57,8 +148,15 @@ function armUnlock() {
     const audio = getContext();
     if (audio) {
       const resumed = audio.resume?.();
-      if (resumed?.then) resumed.then(notifyActive, notifyActive);
-      else notifyActive();
+      if (resumed?.then) {
+        resumed.then(() => {
+          if (enabled) startTheme();
+          notifyActive();
+        }, notifyActive);
+      } else {
+        if (enabled) startTheme();
+        notifyActive();
+      }
     }
   };
   window.addEventListener('pointerdown', unlock);
@@ -76,6 +174,15 @@ export function hydrate() {
   // Som opt-in: só toca depois que a pessoa clica no botão. Assim o áudio
   // começa junto com a digitação, sem entrar no meio e desafinar o ritmo.
   enabled = stored === '1';
+
+  if (!visibilityArmed && typeof document !== 'undefined') {
+    visibilityArmed = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) pauseAmbience();
+      else resumeAmbience();
+    });
+  }
+
   return enabled;
 }
 
@@ -99,6 +206,7 @@ export async function setEnabled(next) {
     // Sem localStorage (modo privado restrito): a escolha vale só nesta visita.
   }
   if (!next) {
+    stopTheme();
     notifyActive();
     return false;
   }
@@ -113,6 +221,7 @@ export async function setEnabled(next) {
       return false;
     }
   }
+  if (audio.state === 'running') startTheme();
   notifyActive();
   return audio.state === 'running';
 }
@@ -278,6 +387,28 @@ export function featuredIn() {
   tone(audio, when + 0.08, { from: 98, duration: 0.35, level: 0.03 });
 }
 
+// Troca de beat da história do case: um tick bem baixo.
+export function beat() {
+  if (!enabled) return;
+  const audio = getContext();
+  if (!audio || audio.state !== 'running') return;
+  const when = audio.currentTime;
+  playNoise(audio, when, {
+    filter: 'bandpass',
+    frequency: 1500 + Math.random() * 300,
+    q: 1.2,
+    decay: 0.02,
+    level: 0.06,
+  });
+  playNoise(audio, when, {
+    filter: 'lowpass',
+    frequency: 300,
+    q: 0.7,
+    decay: 0.05,
+    level: 0.03,
+  });
+}
+
 const typingSound = {
   hydrate,
   isEnabled,
@@ -290,6 +421,9 @@ const typingSound = {
   land,
   pop,
   featuredIn,
+  beat,
+  pauseAmbience,
+  resumeAmbience,
 };
 
 export default typingSound;

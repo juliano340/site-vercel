@@ -97,6 +97,7 @@ pipeline antigo de scrub/one-shot; o hero atual usa loop ambiente).
 
 ## Referências
 
+- `docs/FEATURED_CASE.md` — cena do case 01 e tema instrumental.
 - `docs/HERO_VIDEO.md` — pipeline antigo de vídeo (scrub/one-shot).
 - `docs/DESIGN_SYSTEM.md` — tokens e primitivas.
 - `src/pages/components/HeroSectionView.js` — implementação atual.

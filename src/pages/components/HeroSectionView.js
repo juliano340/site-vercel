@@ -157,6 +157,7 @@ const HeroSectionView = () => {
   const [glitchReady, setGlitchReady] = useState(false);
   const [scrollHint, setScrollHint] = useState(false);
   const glitchTimer = useRef(0);
+  const heroRef = useRef(null);
 
   // O botão só fica verde quando o AudioContext está de fato tocando.
   // A preferência nasce ligada: o primeiro clique/toque/tecla em qualquer
@@ -286,10 +287,31 @@ const HeroSectionView = () => {
 
   useEffect(() => () => window.clearTimeout(glitchTimer.current), []);
 
+  // O tema ambiente pertence ao hero: quando a pessoa rola para o case,
+  // ele abaixa; ao voltar, sobe de novo (se o som estiver ligado).
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) typingSound.resumeAmbience?.();
+        else typingSound.pauseAmbience?.();
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      // Ao sair da home, o tema não deve continuar tocando sem controle.
+      typingSound.pauseAmbience?.();
+    };
+  }, []);
+
   const scene = SCENES[step];
 
   return (
     <section
+      ref={heroRef}
       aria-labelledby="home-title"
       className="relative flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-background text-primary sm:min-h-[calc(100svh-5rem)] lg:min-h-[calc(100vh-5rem)]"
     >
@@ -419,14 +441,14 @@ const HeroSectionView = () => {
         </div>
       </div>
 
-      {/* ── Controle discreto do som da digitação (opt-in). ── */}
+      {/* ── Controle discreto do som da experiência (opt-in). ── */}
       {started && (
         <div className="hk-controls">
           <button
             type="button"
             onClick={toggleSound}
             aria-pressed={soundOn}
-            aria-label={soundOn ? 'Desativar som da digitação' : 'Ativar som da digitação'}
+            aria-label={soundOn ? 'Desativar som da experiência' : 'Ativar som da experiência'}
             className={`hk-sound${soundPulse ? ' hk-sound-pulse' : ''}`}
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]">

@@ -1,62 +1,80 @@
 import Reveal from '@/pages/components/Reveal';
 import SmartImage from '@/pages/components/SmartImage';
-import useInView from '@/lib/useInView';
 import useTilt from '@/lib/useTilt';
 
-const ProjectShowcase = ({ project, floatingTags = [] }) => {
-  const [frameRef, inView] = useInView({ threshold: 0.35 });
-  const tilt = useTilt({ max: 6 });
+const SCREENS = [
+  {
+    label: 'Visão geral',
+    alt: 'Dashboard do Finly com saldo, receitas e despesas do mês',
+  },
+  {
+    label: 'Categorias',
+    alt: 'Tela de transações do Finly com categorias e valores',
+  },
+  {
+    label: 'Planejamento',
+    alt: 'Tela de planejamento mensal do Finly',
+  },
+];
 
-  let host = project.projectUrl;
-  try {
-    host = new URL(project.projectUrl).host;
-  } catch {
-    // Mantém a URL crua se não for um endereço válido.
-  }
+// Vitrine do Finly: iPhone com uma captura de demonstração do app; a cada
+// beat da história a tela dá um zoom/pan sutil. Sem chrome de navegador/PDF.
+const ProjectShowcase = ({ project, beat = 0 }) => {
+  const tilt = useTilt({ max: 5 });
+  const screen = SCREENS[beat] || SCREENS[0];
+
+  if (!project) return null;
 
   return (
     <Reveal variant="blur" delay={0.12} className="fp-showcase-wrap">
       <div
-        ref={frameRef}
         className="fp-showcase"
+        data-beat={beat}
         onPointerMove={tilt.onPointerMove}
         onPointerLeave={tilt.onPointerLeave}
       >
         <div className="fp-glow" aria-hidden="true" />
 
-        <div className="fp-window">
-          <div className="fp-window-bar">
-            <span className="fp-dots" aria-hidden="true"><i /><i /><i /></span>
-            <span className="fp-url">{host}</span>
-            <span className="fp-live"><i aria-hidden="true" /> no ar</span>
-          </div>
+        <div className="fp-phone">
+          <span className="fp-phone-island" aria-hidden="true" />
+          <span className="fp-phone-btn fp-phone-btn-a" aria-hidden="true" />
+          <span className="fp-phone-btn fp-phone-btn-b" aria-hidden="true" />
 
-          <a
-            href={project.projectUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="fp-shot mono-focus-ring"
-            aria-label={`Visitar ${project.title} (nova aba)`}
-          >
-            <div className={`featured-camera ${inView ? 'is-in' : ''}`}>
-              <div className="featured-camera-zoom">
-                <SmartImage
-                  src={project.imageUrl}
-                  alt={`Página inicial do ${project.title}`}
-                  width={1600}
-                  height={1000}
-                  sizes="(max-width: 1023px) 100vw, 760px"
-                  className="h-auto w-full"
-                />
-              </div>
+          <div className="fp-phone-screen">
+            <div className="fp-phone-status" aria-hidden="true">
+              <span>9:41</span>
+              <span className="fp-phone-status-icons">
+                <i /><i /><i />
+              </span>
+            </div>
+            <div className="fp-phone-shot">
+              <SmartImage
+                src="/images/finly-demo.webp"
+                alt={screen.alt}
+                width={390}
+                height={780}
+                sizes="(max-width: 1023px) 70vw, 320px"
+                className="h-full w-full object-contain object-top"
+              />
             </div>
             <span className="fp-glare" aria-hidden="true" />
-          </a>
+          </div>
         </div>
 
-        {floatingTags.map((tag, index) => (
-          <span key={tag} className={`fp-float fp-float-${index + 1}`}>{tag}</span>
-        ))}
+        <div className="fp-showcase-caption" aria-hidden="true">
+          <span>Finly</span>
+          {screen.label}
+        </div>
+
+        <a
+          href={project.projectUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="fp-live-pill"
+        >
+          <i aria-hidden="true" />
+          no ar
+        </a>
       </div>
     </Reveal>
   );

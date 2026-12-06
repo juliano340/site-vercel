@@ -7,22 +7,52 @@ export default function Menu() {
     const [scrolled, setScrolled] = useState(false);
     const [scrollProgress, setScrollProgress] = useState(0);
     const [currentHash, setCurrentHash] = useState('');
+    const [navHidden, setNavHidden] = useState(false);
     const navRef = useRef(null);
+    const lastScrollY = useRef(0);
+    const isOpenRef = useRef(false);
     const router = useRouter();
 
-    const toggle = () => setIsOpen(!isOpen);
+    const toggle = () => {
+        if (!isOpen) setNavHidden(false);
+        setIsOpen(!isOpen);
+    };
+
+    // Keep the mobile menu state available to the scroll handler.
+    useEffect(() => {
+        isOpenRef.current = isOpen;
+    }, [isOpen]);
 
     useEffect(() => {
         let rafId;
-        const handleScroll = () => {
-            const y = window.scrollY;
-            setScrolled(y > 20);
+        // Start from the real position so a restored/hash scroll doesn't
+        // register as a downward gesture.
+        lastScrollY.current = window.scrollY;
 
+        const handleScroll = () => {
             if (rafId) return;
 
             rafId = requestAnimationFrame(() => {
+                const y = window.scrollY;
+                const delta = y - lastScrollY.current;
+                lastScrollY.current = y;
+
+                setScrolled(y > 20);
+
+                // Hide on scroll down, reveal on scroll up. Stay visible near
+                // the top and never hide with the mobile menu open.
+                if (!isOpenRef.current) {
+                    if (y < 24) {
+                        setNavHidden(false);
+                    } else if (delta > 4 && y > 120) {
+                        setNavHidden(true);
+                    } else if (delta < -4) {
+                        setNavHidden(false);
+                    }
+                }
+
                 const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
-                const currentProgress = scrollHeight > 0 ? (window.scrollY / scrollHeight) * 100 : 0;
+                const currentProgress = scrollHeight > 0 ? (y / scrollHeight) * 100 : 0;
                 setScrollProgress(Math.min(currentProgress, 100));
                 rafId = null;
             });
@@ -35,9 +65,12 @@ export default function Menu() {
         };
     }, []);
 
-    // Close mobile menu on route change (any navigation)
+    // Close mobile menu (and reveal the header) on route or hash change
     useEffect(() => {
-        const close = () => setIsOpen(false);
+        const close = () => {
+            setIsOpen(false);
+            setNavHidden(false);
+        };
         router.events.on('routeChangeStart', close);
         router.events.on('hashChangeStart', close);
         return () => {
@@ -101,11 +134,14 @@ export default function Menu() {
             <nav
                 ref={navRef}
                 className="fixed w-full top-0 left-0 z-50 transition-all duration-300"
+                inert={navHidden}
                 style={{
                     background: 'rgba(18, 18, 18, 0.92)',
                     backdropFilter: 'blur(12px)',
                     WebkitBackdropFilter: 'blur(12px)',
                     borderBottom: scrolled ? '1px solid var(--color-border)' : '1px solid transparent',
+                    transform: navHidden ? 'translateY(-100%)' : 'translateY(0)',
+                    willChange: 'transform',
                 }}
             >
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
