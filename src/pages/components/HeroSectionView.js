@@ -173,9 +173,10 @@ const HeroSectionView = () => {
     };
   }, []);
 
-  // Whoosh a cada troca de cena (o texto novo entra deslizando).
+  // Whoosh a cada troca de cena de verdade. A transição para a assinatura
+  // final não é cena: ela entra limpa, sem esse whoosh "perdido".
   useEffect(() => {
-    if (!started || step === 0) return;
+    if (!started || step === 0 || step >= SCENES.length) return;
     typingSound.sceneIn();
   }, [started, step]);
 
