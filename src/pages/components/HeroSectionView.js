@@ -154,6 +154,7 @@ const HeroSectionView = () => {
   const [finalPhase, setFinalPhase] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
   const [soundPulse, setSoundPulse] = useState(false);
+  const [started, setStarted] = useState(false);
   const [glitching, setGlitching] = useState(false);
   const [glitchReady, setGlitchReady] = useState(false);
   const glitchTimer = useRef(0);
@@ -191,6 +192,23 @@ const HeroSectionView = () => {
     const running = await typingSound.setEnabled(next);
     setSoundOn(typingSound.isActive());
     if (next && running) typingSound.tick(); // feedback imediato do destrave
+  };
+
+  // O gesto de entrada também destrava o áudio. Assim a digitação começa
+  // já com o som rodando, sem entrar no meio e desafinar.
+  const startWithSound = async () => {
+    setSoundPulse(true);
+    window.setTimeout(() => setSoundPulse(false), 420);
+    const running = await typingSound.setEnabled(true);
+    setSoundOn(typingSound.isActive());
+    if (running) typingSound.tick();
+    setStarted(true);
+  };
+
+  const startSilent = async () => {
+    await typingSound.setEnabled(false);
+    setSoundOn(false);
+    setStarted(true);
   };
 
   // Só libera o glitch quando toda a assinatura (incluindo o texto de
@@ -234,8 +252,32 @@ const HeroSectionView = () => {
             altura desde o início, então a cena não "pula" ao terminar. */}
         <div className={`grid w-full items-end lg:max-w-xl${glitching && glitchReady ? ' hk-glitching' : ''}`}>
 
-          {/* Cena da abertura — sai do fluxo quando a assinatura entra */}
-          {!done && scene && (
+          {/* Entrada: o gesto inicia a abertura e destrava o áudio antes
+              da digitação, para o som não entrar no meio. */}
+          {!started ? (
+            <div className="col-start-1 row-start-1 flex max-w-md flex-col items-start gap-3">
+              <span className="hk-kicker">Som da digitação</span>
+              <p className="text-lg font-semibold leading-snug text-primary">
+                A abertura tem som de teclas. Quer ouvir?
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={startWithSound}
+                  className="mono-focus-ring mono-button-primary min-h-12 px-6"
+                >
+                  Iniciar
+                </button>
+                <button
+                  type="button"
+                  onClick={startSilent}
+                  className="mono-focus-ring mono-button-secondary min-h-12 px-6"
+                >
+                  Sem som
+                </button>
+              </div>
+            </div>
+          ) : !done && scene && (
             <div
               key={step}
               className={`hk-scene col-start-1 row-start-1${leaving ? ' hk-leaving' : ''}`}
