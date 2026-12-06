@@ -133,7 +133,7 @@ export default function Menu() {
                                 style={{
                                     background: 'var(--color-surface-alt)',
                                     borderRadius: 'var(--radius-full)',
-                                    color: 'var(--color-muted)',
+                                    color: isOpen ? 'var(--color-accent)' : 'var(--color-muted)',
                                 }}
                                 aria-expanded={isOpen}
                                 aria-controls="mobile-navigation"
@@ -173,7 +173,13 @@ export default function Menu() {
                                                         background: active ? 'rgba(255, 255, 255, 0.07)' : 'transparent',
                                                     }}
                                                 >
-                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <svg
+                                                        className="w-4 h-4"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        viewBox="0 0 24 24"
+                                                        style={{ color: active ? 'var(--color-accent)' : undefined }}
+                                                    >
                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={item.icon} />
                                                     </svg>
                                                     <span>{item.name}</span>
