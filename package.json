@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "next dev",
     "prebuild": "node --import ./scripts/og-load-register.mjs scripts/generate-og.mjs || echo '⚠ og: imagens estáticas mantidas (fallback commitado)'",
-    "build": "next build",
+    "build": "next build && node scripts/inline-css.mjs",
     "start": "next start",
     "lint": "eslint .",
     "og": "node --import ./scripts/og-load-register.mjs scripts/generate-og.mjs"
