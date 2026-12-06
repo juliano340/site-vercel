@@ -155,6 +155,7 @@ const HeroSectionView = () => {
   const [soundOn, setSoundOn] = useState(false);
   const [soundPulse, setSoundPulse] = useState(false);
   const [glitching, setGlitching] = useState(false);
+  const [glitchReady, setGlitchReady] = useState(false);
   const glitchTimer = useRef(0);
 
   // O botão só fica verde quando o AudioContext está de fato tocando.
@@ -192,14 +193,22 @@ const HeroSectionView = () => {
     if (next && running) typingSound.tick(); // feedback imediato do destrave
   };
 
+  // Só libera o glitch quando toda a assinatura (incluindo o texto de
+  // apoio e os botões) terminou de entrar e assentou.
+  useEffect(() => {
+    if (finalPhase < 2) return undefined;
+    const id = window.setTimeout(() => setGlitchReady(true), 2000);
+    return () => window.clearTimeout(id);
+  }, [finalPhase]);
+
   // Glitch visual sincronizado com a emenda do vídeo, só depois que a
   // assinatura terminou de ser digitada. Durante a digitação, nada.
   const handleGlitch = useCallback(() => {
-    if (!done || finalPhase < 2) return;
+    if (!done || !glitchReady) return;
     setGlitching(true);
     window.clearTimeout(glitchTimer.current);
     glitchTimer.current = window.setTimeout(() => setGlitching(false), 440);
-  }, [done, finalPhase]);
+  }, [done, glitchReady]);
 
   useEffect(() => () => window.clearTimeout(glitchTimer.current), []);
 
@@ -223,7 +232,7 @@ const HeroSectionView = () => {
       <div className={`${HOME_CONTAINER} relative z-20 flex flex-1 items-end pb-14 sm:pb-20 lg:items-center lg:justify-end lg:pb-0`}>
         {/* As duas camadas dividem a mesma célula: a assinatura reserva a
             altura desde o início, então a cena não "pula" ao terminar. */}
-        <div className={`grid w-full items-end lg:max-w-xl${glitching && finalPhase >= 2 ? ' hk-glitching' : ''}`}>
+        <div className={`grid w-full items-end lg:max-w-xl${glitching && glitchReady ? ' hk-glitching' : ''}`}>
 
           {/* Cena da abertura — sai do fluxo quando a assinatura entra */}
           {!done && scene && (
