@@ -442,6 +442,41 @@ body {
 }
 
 /* ═══════════════════════════════════════════════════
+   SCENE INTRO — hero preso, case subindo por cima
+   ═══════════════════════════════════════════════════ */
+.scene-intro {
+    position: relative;
+}
+
+/* O hero vira o fundo da cena: fica preso e o case sobe como uma folha. */
+.scene-intro > section:first-child {
+    position: sticky;
+    top: 0;
+    z-index: 0;
+    height: 100svh;
+    min-height: 100svh;
+    transform-origin: 50% 100%;
+    transition:
+        transform 1.05s cubic-bezier(0.16, 1.35, 0.3, 1),
+        filter 0.9s ease;
+    will-change: transform;
+}
+
+/* Elástico: quando a folha cobre a tela, o hero recua e escurece. */
+.scene-intro.is-covering > section:first-child {
+    transform: scale(0.94) translateY(-1.25rem);
+    filter: brightness(0.52) saturate(0.9);
+}
+
+.scene-intro-next {
+    position: relative;
+    z-index: 1;
+}
+
+/* O recuo do hero é uma transição única de cena; mantém o elástico
+   mesmo com reduced motion (o resto da cena continua estático). */
+
+/* ═══════════════════════════════════════════════════
    FEATURED PROJECT — case 01 (cena de produto)
    Apple-like: folha clara sobre o hero, cena pinada no
    desktop e três beats que trocam com o scroll.
@@ -664,6 +699,36 @@ body {
     pointer-events: auto;
 }
 
+/* Cada beat entra em stagger: kicker → título → texto. A troca de cena
+   acontece junto com o fundo e a câmera do iPhone. */
+.fp-story-kicker,
+.fp-story-title,
+.fp-story-text {
+    transition:
+        opacity 0.5s ease,
+        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.6s ease;
+}
+
+.fp-story-slide:not(.is-active) .fp-story-kicker,
+.fp-story-slide:not(.is-active) .fp-story-title,
+.fp-story-slide:not(.is-active) .fp-story-text {
+    opacity: 0;
+    transform: translateY(14px);
+}
+
+.fp-story-slide.is-active .fp-story-kicker {
+    transition-delay: 0.06s;
+}
+
+.fp-story-slide.is-active .fp-story-title {
+    transition-delay: 0.13s;
+}
+
+.fp-story-slide.is-active .fp-story-text {
+    transition-delay: 0.21s;
+}
+
 .fp-story-kicker {
     display: flex;
     align-items: center;
@@ -762,12 +827,24 @@ body {
 }
 
 /* Reduced motion: sem zoom, sem fades decorativos. A cena e os beats
-   continuam trocando com o scroll; nada pisca nem desliza sozinho. */
+   continuam trocando com o scroll; nada pisca nem desliza sozinho.
+   Exceção deliberada: a entrada do iPhone e o recuo do hero são
+   transições únicas de cena (não são loops), então permanecem. */
 @media (prefers-reduced-motion: reduce) {
     .fp-stage,
     .fp-stage * {
         transition: none !important;
         animation: none !important;
+    }
+
+    .fp-stage .fp-showcase {
+        transition:
+            transform 1.15s cubic-bezier(0.16, 1, 0.3, 1),
+            opacity 0.7s ease !important;
+    }
+
+    .fp-stage .fp-showcase.is-tilting {
+        transition: transform 0.08s linear !important;
     }
 }
 .fp-actions {
@@ -864,7 +941,6 @@ body {
 
 /* ── Vitrine: iPhone com o app, sem chrome de navegador/PDF ── */
 .fp-showcase-wrap {
-    order: -1;
     display: flex;
     min-height: 0;
     align-items: center;
@@ -873,6 +949,11 @@ body {
 }
 
 .fp-showcase {
+    --fp-in-x: 50vw;
+    --fp-in-y: 2vh;
+    --fp-in-rot: -12deg;
+    --fp-in-scale: 0.94;
+
     position: relative;
     display: flex;
     width: 100%;
@@ -880,9 +961,26 @@ body {
     align-items: center;
     justify-content: center;
     gap: 0.85rem;
+    opacity: 0;
     transform-style: preserve-3d;
-    transform: rotateX(var(--fp-rx, 0deg)) rotateY(var(--fp-ry, 0deg));
-    transition: transform 0.35s ease;
+    transform:
+        translate3d(var(--fp-in-x), var(--fp-in-y), 0)
+        rotateY(var(--fp-in-rot))
+        scale(var(--fp-in-scale))
+        rotateX(var(--fp-rx, 0deg))
+        rotateY(var(--fp-ry, 0deg));
+    transition:
+        transform 1.15s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.7s ease;
+    will-change: transform, opacity;
+}
+
+.fp-showcase.is-entered {
+    --fp-in-x: 0vw;
+    --fp-in-y: 0vh;
+    --fp-in-rot: 0deg;
+    --fp-in-scale: 1;
+    opacity: 1;
 }
 
 .fp-showcase.is-tilting {
@@ -907,8 +1005,22 @@ body {
     box-shadow:
         0 40px 90px var(--fp-shadow),
         inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-    transform: translateZ(30px);
-    transition: box-shadow 0.8s ease;
+    transform: translate3d(var(--fp-cam-x, 0), var(--fp-cam-y, 0), 30px) rotate(var(--fp-cam-rot, 0deg));
+    transition:
+        transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.8s ease;
+}
+
+.fp-stage[data-beat='1'] .fp-phone {
+    --fp-cam-x: -0.8rem;
+    --fp-cam-y: -0.45rem;
+    --fp-cam-rot: -0.8deg;
+}
+
+.fp-stage[data-beat='2'] .fp-phone {
+    --fp-cam-x: 0.6rem;
+    --fp-cam-y: 0.3rem;
+    --fp-cam-rot: 0.6deg;
 }
 
 .fp-stage[data-beat='1'] .fp-phone {
@@ -1128,12 +1240,22 @@ body {
     .fp-grid {
         flex: 1 1 auto;
         min-height: 0;
+        align-items: start;
         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
         gap: 3.5rem;
     }
 
+    .fp-copy {
+        align-self: start;
+        padding-top: 0.75rem;
+    }
+
     .fp-showcase-wrap {
-        order: 0;
+        align-self: center;
+    }
+
+    .fp-story-title {
+        font-size: clamp(1.8rem, 2.4vw, 2.35rem);
     }
 
     .fp-live-pill {
@@ -1192,8 +1314,68 @@ body {
     .fp-section {
         margin-top: -1rem;
     }
+
     .fp-stage {
         border-radius: 1.5rem 1.5rem 0 0;
+    }
+
+    .fp-stage-inner {
+        min-height: 100svh;
+        padding-top: 2rem;
+        padding-bottom: 1.25rem;
+    }
+
+    .fp-header {
+        margin-bottom: 1rem;
+    }
+
+    .fp-showcase {
+        --fp-in-x: 0vw;
+        --fp-in-y: 32vh;
+        --fp-in-rot: 6deg;
+        --fp-in-scale: 0.92;
+    }
+
+    .fp-phone {
+        width: min(12rem, 56vw);
+    }
+
+    .fp-showcase-caption {
+        display: none;
+    }
+
+    /* No celular o texto vem antes do telefone; o CTA fecha a cena
+       depois dele. display:contents promove os filhos a itens do grid. */
+    .fp-copy {
+        display: contents;
+    }
+
+    .fp-copy > :first-child {
+        order: 1;
+    }
+
+    .fp-showcase-wrap {
+        order: 2;
+    }
+
+    .fp-copy > .fp-actions {
+        order: 3;
+    }
+
+    .fp-grid {
+        gap: 1.25rem;
+    }
+
+    .fp-story-title {
+        font-size: clamp(1.35rem, 6vw, 1.6rem);
+    }
+
+    .fp-story-text {
+        font-size: 0.85rem;
+    }
+
+    .fp-stack {
+        display: none;
     }
 
     .fp-live-pill {
@@ -1202,6 +1384,36 @@ body {
 
     .fp-glow {
         inset: 4% 18% 8% 18%;
+    }
+
+    .fp-facts {
+        margin-top: 0.8rem;
+        padding-top: 0.7rem;
+    }
+
+    .fp-highlights {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .fp-highlight {
+        flex-direction: column;
+        gap: 0.35rem;
+        padding: 0;
+        border: 0;
+    }
+
+    .fp-highlight-icon {
+        display: none;
+    }
+
+    .fp-highlight-title {
+        font-size: 0.66rem;
+        line-height: 1.25;
+    }
+
+    .fp-highlight-text {
+        display: none;
     }
 }
 
@@ -1910,3 +2122,20 @@ body {
 }
 
 
+
+/* A entrada do case e o recuo do hero são transições únicas de cena.
+   O bloco global de reduced-motion zera TODAS as durações; aqui elas
+   são restauradas de propósito (sem loops nem autoplay). */
+@media (prefers-reduced-motion: reduce) {
+    .scene-intro > section:first-child {
+        transition-duration: 1.05s, 0.9s !important;
+    }
+
+    .fp-stage .fp-showcase {
+        transition-duration: 1.15s, 0.7s !important;
+    }
+
+    .fp-stage .fp-showcase.is-tilting {
+        transition-duration: 0.08s !important;
+    }
+}

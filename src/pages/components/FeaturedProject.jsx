@@ -37,7 +37,7 @@ const GHOSTS = ['problema.', 'virada.', 'resultado.'];
 // fluxo normal com troca automática. Reduced motion vê tudo estático.
 const FeaturedProject = () => {
   const project = projects.find(({ title }) => title === FEATURED_PROJECT_TITLE) || projects[0];
-  const [stageRef, stageInView] = useInView({ threshold: 0.35 });
+  const [stageRef, stageInView] = useInView({ threshold: 0.2, once: false });
   const [beat, setBeat] = useState(0);
   const [progress, setProgress] = useState(0);
   const [pinned, setPinned] = useState(false);
@@ -136,7 +136,7 @@ const FeaturedProject = () => {
                 <ProjectActions project={project} tags={project.tags} />
               </div>
 
-              <ProjectShowcase project={project} beat={beat} />
+              <ProjectShowcase project={project} beat={beat} entered={stageInView} />
             </div>
 
             <div className="fp-facts">

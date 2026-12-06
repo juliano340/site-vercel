@@ -1,4 +1,3 @@
-import Reveal from '@/pages/components/Reveal';
 import SmartImage from '@/pages/components/SmartImage';
 import useTilt from '@/lib/useTilt';
 
@@ -17,18 +16,19 @@ const SCREENS = [
   },
 ];
 
-// Vitrine do Finly: iPhone com uma captura de demonstração do app; a cada
-// beat da história a tela dá um zoom/pan sutil. Sem chrome de navegador/PDF.
-const ProjectShowcase = ({ project, beat = 0 }) => {
+// Vitrine do Finly: o iPhone entra de fora da cena (direita no desktop,
+// baixo no celular), assenta no centro e a cada beat a câmera muda um
+// pouco. A tela usa uma captura de demonstração do app.
+const ProjectShowcase = ({ project, beat = 0, entered = false }) => {
   const tilt = useTilt({ max: 5 });
   const screen = SCREENS[beat] || SCREENS[0];
 
   if (!project) return null;
 
   return (
-    <Reveal variant="blur" delay={0.12} className="fp-showcase-wrap">
+    <div className="fp-showcase-wrap">
       <div
-        className="fp-showcase"
+        className={`fp-showcase${entered ? ' is-entered' : ''}`}
         data-beat={beat}
         onPointerMove={tilt.onPointerMove}
         onPointerLeave={tilt.onPointerLeave}
@@ -53,7 +53,7 @@ const ProjectShowcase = ({ project, beat = 0 }) => {
                 alt={screen.alt}
                 width={390}
                 height={780}
-                sizes="(max-width: 1023px) 70vw, 320px"
+                sizes="(max-width: 1023px) 58vw, 320px"
                 className="h-full w-full object-contain object-top"
               />
             </div>
@@ -76,7 +76,7 @@ const ProjectShowcase = ({ project, beat = 0 }) => {
           no ar
         </a>
       </div>
-    </Reveal>
+    </div>
   );
 };
 

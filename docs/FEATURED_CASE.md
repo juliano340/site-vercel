@@ -4,6 +4,20 @@ A segunda seção da home (`#featured-project`) deixou de ser um card escuro e
 virou uma **cena de produto** no estilo Apple: folha clara sobre o hero, iPhone
 com captura de demonstração e uma história em três beats.
 
+## Entrada de cena (hero → case)
+
+- O hero fica `position: sticky` dentro de `.scene-intro` e o case sobe por
+  cima como uma folha arredondada (`.scene-intro-next`).
+- Quando a folha cobre boa parte da tela, `.scene-intro.is-covering` aplica no
+  hero `scale(0.94)` + `translateY(-1.25rem)` + `brightness(0.52)` com easing
+  de mola (`cubic-bezier(0.16, 1.35, 0.3, 1)`). Ao subir de volta, o hero
+  volta ao normal.
+- O iPhone entra de fora da cena: no desktop vem da direita (`--fp-in-x: 50vw`),
+  no celular sobe de baixo (`--fp-in-y: 32vh`), com o mesmo easing de mola.
+- Essas duas transições são únicas (não são loops) e continuam ativas mesmo com
+  `prefers-reduced-motion`; o resto da cena (fades, ghost, zoom por beat) fica
+  estático nesse modo.
+
 ## Estrutura
 
 ```
