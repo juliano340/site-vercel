@@ -108,7 +108,7 @@ export default function Menu() {
             >
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     {/* Mobile Menu */}
-                    <div className="sm:hidden py-4">
+                    <div className="lg:hidden py-4">
                         <div className="flex items-center justify-between">
                             {/* Logo */}
                             <Link
@@ -187,11 +187,11 @@ export default function Menu() {
                     </div>
 
                     {/* Desktop Menu */}
-                    <div className="hidden sm:flex items-center justify-between py-4">
+                    <div className="hidden lg:flex items-center justify-between py-4">
                         {/* Logo */}
                         <Link
                             href="/home"
-                            className="mono-focus-ring"
+                            className="mono-focus-ring shrink-0 whitespace-nowrap"
                             style={{
                                 fontWeight: 700,
                                 color: 'var(--color-text)',
@@ -231,7 +231,7 @@ export default function Menu() {
 
                         {/* CTA Button */}
                         <div className="flex items-center gap-3">
-                            <Link href="/contato" prefetch={false} className="mono-focus-ring mono-button-primary flex items-center gap-2">
+                            <Link href="/contato" prefetch={false} className="mono-focus-ring mono-button-primary flex shrink-0 items-center gap-2 whitespace-nowrap">
                                 <span>Fale Comigo</span>
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
