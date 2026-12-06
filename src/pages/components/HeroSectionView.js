@@ -157,15 +157,19 @@ const HeroSectionView = () => {
   const [glitching, setGlitching] = useState(false);
   const glitchTimer = useRef(0);
 
-  // Escolha de som persistida de visitas anteriores. O visual segue a
-  // preferência (isEnabled), não o estado do AudioContext: na primeira
-  // visita o botão já nasce verde e o áudio destrava no primeiro gesto.
+  // O botão só fica verde quando o AudioContext está de fato tocando.
+  // A preferência nasce ligada: o primeiro clique/toque/tecla em qualquer
+  // lugar do site destrava o som e acende o botão (política do navegador).
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       typingSound.hydrate();
-      setSoundOn(typingSound.isEnabled());
+      setSoundOn(typingSound.isActive());
     });
-    return () => window.cancelAnimationFrame(frame);
+    const unsubscribe = typingSound.subscribeActive(setSoundOn);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      unsubscribe();
+    };
   }, []);
 
   // Fim da digitação de uma cena: pausa, saída suave e próxima cena.
@@ -183,16 +187,14 @@ const HeroSectionView = () => {
     setSoundPulse(true);
     window.setTimeout(() => setSoundPulse(false), 420);
     const next = !soundOn;
-    setSoundOn(next); // feedback imediato: o visual segue a preferência
     const running = await typingSound.setEnabled(next);
-    setSoundOn(typingSound.isEnabled());
+    setSoundOn(typingSound.isActive());
     if (next && running) typingSound.tick(); // feedback imediato do destrave
   };
 
-  // Glitch sincronizado com a emenda do vídeo: som de estática + tranco
-  // curto no texto. O vídeo só dispara quando está tocando e visível.
+  // Glitch visual sincronizado com a emenda do vídeo: tranco curto no
+  // texto. Sem som — o áudio fica só na digitação.
   const handleGlitch = useCallback(() => {
-    typingSound.glitch();
     setGlitching(true);
     window.clearTimeout(glitchTimer.current);
     glitchTimer.current = window.setTimeout(() => setGlitching(false), 440);
