@@ -695,13 +695,61 @@ body {
 }
 
 .hk-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
     font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.24em;
+    font-weight: 700;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--color-accent);
-    animation: hk-fade 0.5s ease both;
+    text-shadow: 0 0 18px rgba(30, 215, 96, 0.3);
+    animation: hk-kicker-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hk-kicker::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: currentColor;
+    box-shadow: 0 0 12px rgba(30, 215, 96, 0.55);
+    animation: hk-kicker-dot 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (min-width: 1024px) {
+    .hk-kicker {
+        font-size: 1rem;
+        letter-spacing: 0.2em;
+    }
+
+    .hk-kicker::before {
+        width: 0.45rem;
+        height: 0.45rem;
+    }
+}
+
+@keyframes hk-kicker-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes hk-kicker-dot {
+    from {
+        opacity: 0;
+        transform: scale(0);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 .hk-mask {
