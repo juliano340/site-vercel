@@ -18,12 +18,9 @@ const SCENES = [
   { kicker: 'Análise de negócios e sistemas', word: 'Eu conecto.' },
 ];
 
-// Âncoras reais da home: o botão principal leva ao Projeto em destaque
-// (01) e o Currículo ao Percurso / Experiência & formação (04).
+// Âncora real da home: o botão principal leva ao Projeto em destaque (01).
 const PROJECTS_ID = 'featured-project';
-const CV_ID = 'percurso';
 const PROJECTS_HREF = `#${PROJECTS_ID}`;
-const CV_HREF = `#${CV_ID}`;
 
 // Rola até a seção com animação própria (independente de "reduzir
 // movimento" do sistema). Como o GitHub e as imagens mudam de altura
@@ -411,13 +408,6 @@ const HeroSectionView = () => {
                   >
                     Ver projetos
                     <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
-                  </a>
-                  <a
-                    href={CV_HREF}
-                    onClick={(event) => scrollToSection(event, CV_ID)}
-                    className="mono-focus-ring mono-button-secondary hk-cv min-h-12 px-6 py-3 sm:min-w-44"
-                  >
-                    Currículo
                   </a>
                 </div>
               )}

@@ -838,14 +838,6 @@ body {
     animation-delay: 0.15s;
 }
 
-@media (max-width: 639px) {
-    /* No mobile "Currículo" ocupa a largura toda e fica embaixo de
-       "Ver projetos"; o resto da aparência vem de mono-button-secondary. */
-    .hk-cv {
-        width: 100%;
-    }
-}
-
 /* Controles: no mobile ficam no topo, longe do texto digitado; no
    desktop voltam ao canto inferior direito. */
 .hk-controls {
