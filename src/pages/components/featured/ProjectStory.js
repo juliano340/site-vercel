@@ -1,4 +1,4 @@
-import { BEAT_SPAN, BEATS } from '@/lib/featuredStory';
+import { BEATS, beatFill } from '@/lib/featuredStory';
 
 const countWords = (line) => line.reduce(
   (sum, segment) => sum + segment.text.split(' ').length,
@@ -31,8 +31,6 @@ const ProjectStory = ({ beat = 0, progress = null, entered = false, onSelect }) 
     <div className={`fp-story${progress == null ? '' : ' is-scrubbed'}`}>
       <div className="fp-scene" key={revealKey}>
         <p className="fp-scene-tag">
-          <span className="fp-scene-index">{String(beat + 1).padStart(2, '0')}</span>
-          <span className="fp-scene-slash" aria-hidden="true">/</span>
           {item.kicker}
         </p>
 
@@ -60,9 +58,7 @@ const ProjectStory = ({ beat = 0, progress = null, entered = false, onSelect }) 
           const active = index === beat;
           const fill = progress == null
             ? null
-            : Math.round(
-              Math.min(1, Math.max(0, (progress - index * BEAT_SPAN) / BEAT_SPAN)) * 100,
-            );
+            : Math.round(beatFill(index, progress) * 100);
 
           return (
             <button

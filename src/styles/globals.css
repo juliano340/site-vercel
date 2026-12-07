@@ -506,7 +506,7 @@ body {
     --fp-muted: #6e6e73;
     --fp-hair: rgba(17, 17, 17, 0.12);
     --fp-accent: #0f9d4f;
-    --fp-ghost: rgba(17, 17, 17, 0.03);
+    --fp-ghost: rgba(17, 17, 17, 0.1);
     --fp-pill: rgba(255, 255, 255, 0.9);
     --fp-shadow: rgba(0, 0, 0, 0.18);
 
@@ -528,7 +528,7 @@ body {
     --fp-muted: #a1a1a6;
     --fp-hair: rgba(255, 255, 255, 0.14);
     --fp-accent: #1ed760;
-    --fp-ghost: rgba(255, 255, 255, 0.04);
+    --fp-ghost: rgba(255, 255, 255, 0.2);
     --fp-pill: rgba(18, 19, 22, 0.72);
     --fp-shadow: rgba(0, 0, 0, 0.5);
 }
@@ -541,14 +541,14 @@ body {
     width: 62%;
     aspect-ratio: 1;
     pointer-events: none;
-    background: radial-gradient(circle, rgba(30, 215, 96, 0.16), transparent 66%);
+    background: radial-gradient(circle, rgba(30, 215, 96, 0.09), transparent 66%);
     filter: blur(30px);
-    opacity: 0.75;
+    opacity: 0.55;
     transition: opacity 0.8s ease;
 }
 
 .fp-stage[data-beat='1'] .fp-stage-halo {
-    opacity: 1;
+    opacity: 0.65;
 }
 
 /* Palavra gigante de fundo, trocada junto com o beat. */
@@ -556,27 +556,43 @@ body {
     position: absolute;
     z-index: 0;
     top: 20%;
-    right: 3%;
+    left: 46%;
     display: none;
     max-width: 60%;
     font-family: var(--font-poppins), 'Helvetica Neue', helvetica, arial, sans-serif;
-    font-size: clamp(6rem, 12vw, 13rem);
+    font-size: clamp(4rem, 8vw, 10rem);
     font-weight: 700;
     line-height: 0.78;
     letter-spacing: -0.06em;
     color: var(--fp-ghost);
     pointer-events: none;
-    animation: fp-ghost-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes fp-ghost-in {
-    from {
+.fp-ghost-word {
+    display: inline-block;
+    animation: fp-ghost-sting 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fp-ghost-sting {
+    0% {
         opacity: 0;
-        transform: translateY(0.12em);
+        transform: translate3d(18vw, 0.12em, 0) skewX(-8deg);
+        filter: blur(12px);
     }
-    to {
+    30% {
         opacity: 1;
-        transform: none;
+        transform: translate3d(0, 0, 0) skewX(0deg);
+        filter: blur(0);
+    }
+    70% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) skewX(0deg);
+        filter: blur(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-0.22em) translateX(-1.2vw) scale(1.005);
+        filter: blur(8px);
     }
 }
 
@@ -664,6 +680,80 @@ body {
     color: var(--fp-fg);
 }
 
+/* ── Pré-introdução: o problema como um título de abertura ── */
+.fp-stage[data-beat='0'] .fp-grid {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.fp-stage[data-beat='0'] .fp-copy {
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    padding-top: 0;
+    padding-bottom: 0;
+    text-align: center;
+}
+
+.fp-stage[data-beat='0'] .fp-story {
+    width: 100%;
+    align-items: center;
+    text-align: center;
+}
+
+.fp-stage[data-beat='0'] .fp-scene {
+    width: 100%;
+    align-items: center;
+}
+
+.fp-stage[data-beat='0'] .fp-scene-tag {
+    justify-content: center;
+}
+
+.fp-stage[data-beat='0'] .fp-scene-headline {
+    font-size: clamp(3rem, 12vw, 4.5rem);
+    line-height: 0.85;
+    letter-spacing: -0.055em;
+    text-align: center;
+}
+
+.fp-stage[data-beat='0'] .fp-scene-line:nth-child(1) {
+    font-size: 1em;
+}
+
+.fp-stage[data-beat='0'] .fp-scene-line:nth-child(2) {
+    font-size: 0.8em;
+}
+
+.fp-stage[data-beat='0'] .fp-scene-line:nth-child(3) {
+    font-size: 0.92em;
+}
+
+.fp-stage[data-beat='0'] .fp-scene-text {
+    max-width: 38rem;
+    font-size: clamp(1rem, 1.3vw, 1.2rem);
+    text-align: center;
+}
+
+.fp-stage[data-beat='0'] .fp-story-nav {
+    justify-content: center;
+}
+
+.fp-stage[data-beat='0'] .fp-actions,
+.fp-stage[data-beat='0'] .fp-facts {
+    display: none;
+}
+
+.fp-stage[data-beat='0'] .fp-showcase-wrap {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
 /* ── Grade principal ─────────────────────────────── */
 .fp-grid {
     display: grid;
@@ -702,10 +792,6 @@ body {
     text-transform: uppercase;
     color: var(--fp-accent);
     transition: color 0.6s ease;
-}
-
-.fp-scene-slash {
-    opacity: 0.5;
 }
 
 .fp-scene-tag::after {
@@ -864,6 +950,14 @@ body {
     flex-direction: column;
     gap: 0.9rem;
     margin-top: 0.25rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+
+.fp-actions.is-on {
+    opacity: 1;
+    pointer-events: auto;
 }
 
 .fp-cta-row {
@@ -871,6 +965,38 @@ body {
     flex-wrap: wrap;
     align-items: center;
     gap: 0.9rem 1.6rem;
+}
+
+/* O CTA nasce reservando o espaço, mas só entra no beat do resultado. */
+.fp-cta {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(5px);
+    pointer-events: none;
+    transition:
+        opacity 0.5s ease,
+        transform 0.7s cubic-bezier(0.16, 1.3, 0.3, 1),
+        filter 0.6s ease;
+}
+
+.fp-cta.is-visible {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    pointer-events: auto;
+}
+
+.fp-cta.is-visible .mono-button-primary {
+    animation: fp-cta-glow 0.9s ease-out 0.18s both;
+}
+
+@keyframes fp-cta-glow {
+    0% {
+        box-shadow: 0 0 0 0 rgba(30, 215, 96, 0.5);
+    }
+    100% {
+        box-shadow: 0 0 0 16px rgba(30, 215, 96, 0);
+    }
 }
 
 .fp-cta-row .mono-button-primary {
@@ -901,7 +1027,14 @@ body {
     margin-top: 2rem;
     padding-top: 1.1rem;
     border-top: 1px solid var(--fp-hair);
-    transition: border-color 0.6s ease;
+    opacity: 0;
+    transition:
+        opacity 0.5s ease,
+        border-color 0.6s ease;
+}
+
+.fp-facts.is-on {
+    opacity: 1;
 }
 
 .fp-facts-label {
@@ -927,6 +1060,31 @@ body {
     gap: 0.85rem;
     padding: 0.85rem 0;
     border-top: 1px solid var(--fp-hair);
+    opacity: 0;
+    transform: perspective(900px) rotateX(-72deg);
+    transform-origin: 50% 0%;
+    backface-visibility: hidden;
+    transition:
+        opacity 0.35s ease,
+        transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.12),
+        border-color 0.6s ease;
+}
+
+.fp-highlight.is-visible {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg);
+    animation: fp-highlight-flip 0.75s cubic-bezier(0.2, 0.9, 0.3, 1.12) both;
+}
+
+@keyframes fp-highlight-flip {
+    from {
+        opacity: 0;
+        transform: perspective(900px) rotateX(-72deg);
+    }
+    to {
+        opacity: 1;
+        transform: perspective(900px) rotateX(0deg);
+    }
 }
 
 .fp-highlights li:first-child .fp-highlight {
@@ -1020,8 +1178,8 @@ body {
     inset: 12% 14% 6% 14%;
     pointer-events: none;
     background:
-        radial-gradient(55% 55% at 52% 45%, rgba(30, 215, 96, 0.24), transparent 70%),
-        radial-gradient(45% 45% at 50% 38%, rgba(255, 255, 255, 0.06), transparent 70%);
+        radial-gradient(55% 55% at 52% 45%, rgba(30, 215, 96, 0.14), transparent 70%),
+        radial-gradient(45% 45% at 50% 38%, rgba(255, 255, 255, 0.05), transparent 70%);
     filter: blur(30px);
     transition: opacity 0.8s ease, background 0.8s ease;
 }
@@ -1029,8 +1187,8 @@ body {
 .fp-stage[data-beat='1'] .fp-glow {
     opacity: 1;
     background:
-        radial-gradient(55% 55% at 50% 45%, rgba(30, 215, 96, 0.34), transparent 70%),
-        radial-gradient(45% 45% at 50% 34%, rgba(255, 255, 255, 0.12), transparent 70%);
+        radial-gradient(55% 55% at 50% 45%, rgba(30, 215, 96, 0.18), transparent 70%),
+        radial-gradient(45% 45% at 50% 34%, rgba(255, 255, 255, 0.06), transparent 70%);
 }
 
 .fp-phone {
@@ -1080,7 +1238,7 @@ body {
         0 0 0 1px rgba(255, 255, 255, 0.42),
         0 0 0 2px rgba(255, 255, 255, 0.07),
         0 50px 110px rgba(0, 0, 0, 0.6),
-        0 0 90px rgba(30, 215, 96, 0.22),
+        0 0 90px rgba(30, 215, 96, 0.08),
         inset 0 0 0 1px rgba(255, 255, 255, 0.26);
 }
 
@@ -1162,16 +1320,30 @@ body {
 .fp-phone-shot {
     position: absolute;
     inset: 0;
+    z-index: 0;
     opacity: 0;
-    transform: scale(1.03);
-    transition:
-        opacity 0.55s ease,
-        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fp-phone-shot.is-prev {
+    z-index: 1;
+    opacity: 1;
 }
 
 .fp-phone-shot.is-active {
+    z-index: 2;
     opacity: 1;
-    transform: none;
+    animation: fp-screen-circle 0.82s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Vinheta de troca de tela: um círculo nasce embaixo e expande para
+   cima, revelando a próxima página por cima da anterior. */
+@keyframes fp-screen-circle {
+    from {
+        clip-path: circle(0% at 50% 112%);
+    }
+    to {
+        clip-path: circle(170% at 50% 112%);
+    }
 }
 
 .fp-phone-shot img {
@@ -1304,6 +1476,14 @@ body {
         font-size: clamp(2.4rem, 3.4vw, 3.6rem);
     }
 
+    .fp-stage[data-beat='0'] .fp-scene-headline {
+        font-size: clamp(4rem, 8vw, 9rem);
+    }
+
+    .fp-stage[data-beat='0'] .fp-scene-text {
+        font-size: clamp(1.05rem, 1.35vw, 1.3rem);
+    }
+
     .fp-grid {
         flex: 1 1 auto;
         min-height: 0;
@@ -1322,7 +1502,13 @@ body {
         align-self: center;
     }
 
+    .fp-actions {
+        order: 2;
+        margin-top: auto;
+    }
+
     .fp-facts {
+        order: 1;
         margin-top: 1.25rem;
         padding-top: 1rem;
     }
@@ -1378,7 +1564,7 @@ body {
    perderia a leitura de produto. */
 @media (min-width: 1024px) {
     .fp-track {
-        height: 320vh;
+        height: 240vh;
     }
 
     .fp-stage {
@@ -2292,12 +2478,34 @@ body {
         transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease, ease !important;
     }
 
-    .fp-stage .fp-phone-shot {
-        transition-property: opacity !important;
-        transition-duration: 0.55s !important;
+    .fp-stage .fp-phone-shot.is-active {
+        animation: fp-screen-circle 0.82s cubic-bezier(0.22, 1, 0.36, 1) both !important;
     }
 
-    .fp-stage .fp-ghost {
-        animation: fp-ghost-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    .fp-stage .fp-ghost-word {
+        animation: fp-ghost-sting 1.8s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    }
+}
+
+/* A montagem do bloco (fatos + CTA) também é transição de cena, não loop. */
+@media (prefers-reduced-motion: reduce) {
+    .fp-stage .fp-actions,
+    .fp-stage .fp-facts {
+        transition: opacity 0.5s ease !important;
+    }
+
+    .fp-stage .fp-highlight.is-visible {
+        animation: fp-highlight-flip 0.75s cubic-bezier(0.2, 0.9, 0.3, 1.12) both !important;
+    }
+
+    .fp-stage .fp-cta {
+        transition:
+            opacity 0.5s ease,
+            transform 0.7s cubic-bezier(0.16, 1.3, 0.3, 1),
+            filter 0.6s ease !important;
+    }
+
+    .fp-stage .fp-cta.is-visible .mono-button-primary {
+        animation: fp-cta-glow 0.9s ease-out 0.18s both !important;
     }
 }

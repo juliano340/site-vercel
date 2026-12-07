@@ -1,60 +1,74 @@
 # Case 01 — vitrine do Finly
 
-A segunda seção da home (`#featured-project`) deixou de ser um card escuro e
-virou uma **cena de produto** no estilo Apple: folha clara sobre o hero, iPhone
-com captura de demonstração e uma história em três beats.
+A segunda seção da home (`#featured-project`) é uma **cena de produto** no estilo
+Apple: o hero fica preso atrás, o case sobe como uma folha clara, o iPhone entra
+de fora e a história é contada em **quatro cenas**.
 
 ## Entrada de cena (hero → case)
 
 - O hero fica `position: sticky` dentro de `.scene-intro` e o case sobe por
   cima como uma folha arredondada (`.scene-intro-next`).
 - Quando a folha cobre boa parte da tela, `.scene-intro.is-covering` aplica no
-  hero `scale(0.94)` + `translateY(-1.25rem)` + `brightness(0.52)` com easing
-  de mola (`cubic-bezier(0.16, 1.35, 0.3, 1)`). Ao subir de volta, o hero
-  volta ao normal.
+  hero `scale(0.94)` + `translateY(-1.25rem)` + `brightness(0.52)` com easing de
+  mola (`cubic-bezier(0.16, 1.35, 0.3, 1)`).
 - O iPhone entra de fora da cena: no desktop vem da direita (`--fp-in-x: 50vw`),
-  no celular sobe de baixo (`--fp-in-y: 32vh`), com o mesmo easing de mola.
-- As transições únicas de cena (entrada do case, recuo do hero, câmera,
-  crossfade de telas, troca de fundo, ghost e manchete) continuam ativas mesmo
-  com `prefers-reduced-motion`; só o float do aparelho fica mais lento.
+  no celular sobe de baixo (`--fp-in-y: 32vh`).
+- As transições de cena continuam ativas mesmo com `prefers-reduced-motion`; só
+  o float do aparelho fica mais lento.
 
 ## Estrutura
 
 ```
 #featured-project
-└─ .fp-track            (320vh no desktop = 3 telas de scroll)
+└─ .fp-track            (240vh no desktop)
    └─ .fp-stage         (sticky, 100svh)
       ├─ .fp-stage-halo
-      ├─ .fp-ghost      ("problema." → "virada." → "resultado.")
+      ├─ .fp-ghost      ("problema." → "virada." → "controle." → "resultado.")
       └─ .fp-stage-inner
          ├─ FeaturedHeader
-         └─ .fp-grid    (história + CTA + fatos | iPhone)
+         └─ .fp-grid    (história + fatos + CTA | iPhone)
 ```
 
-- No desktop os fatos viram uma **lista vertical** na coluna esquerda; no
-  celular continuam como uma faixa compacta depois do CTA.
-- **Desktop**: `position: sticky` puro; o scroll do usuário move o progresso
-  0..1 e os beats trocam em `1/3` e `2/3`. Nada de wheel hijack.
-- **Toque**: sem pin; o fluxo é normal e um timeout de 4,8 s troca o beat.
-- **prefers-reduced-motion**: o pin continua (é scroll do usuário). As
-  transições de cena continuam suaves (fundo, câmera, crossfade das telas,
-  ghost e manchete), mas nada pisca nem faz loop rápido; o float do iPhone
-  fica mais lento. O conteúdo segue navegável e os três beats aparecem um por vez.
-- **Cores**: o stage troca de `#f5f5f7` para `#0a0b0d` no beat 1 e volta no
-  beat 2. Tudo usa variáveis `--fp-*` para texto/borda/acento acompanharem.
-- **iPhone**: três capturas demo em `public/images/finly-dashboard.webp`,
-  `finly-transactions.webp` e `finly-consolidado.webp` (390×780, conta demo do
-  repositório Finly). A imagem nunca usa dados reais.
-- **Câmera**: as telas trocam com crossfade; o aparelho tem deslocamento,
-  rotação e escala por beat + float lento. Sem o zoom antigo que cortava a tela.
+## As quatro cenas
+
+| Cena | Título | iPhone | Fato | CTA |
+|---|---|---|---|---|
+| 0 · O problema | “Planilhas não controlam suas finanças.” | oculto | — | oculto |
+| 1 · A virada | “Um dashboard que fala a sua língua.” | Dashboard | Dashboard em tempo real | oculto |
+| 2 · O controle | “Cada entrada e saída no lugar.” | Transações | Transações no lugar | oculto |
+| 3 · O resultado | “Clareza para decidir.” | Visão conjunta | PF e PJ sem mistura | visível |
+
+- **Cena 0 é uma pré-introdução**: só o título grande, o texto de apoio e as
+  barrinhas. Sem celular, sem fatos e sem CTA. O produto começa na cena 1.
+- A partir da cena 1, cada tela do iPhone tem o **fato correspondente** e a
+  manchete correspondente. Nada aparece adiantado.
+- O CTA “Abrir o Finly” só entra no resultado, com glow curto.
+- No desktop os fatos formam uma **lista vertical** na coluna esquerda; no
+  celular viram uma faixa compacta depois do CTA.
+
+## Comportamento
+
+- **Desktop**: `position: sticky` puro; o scroll move o progresso 0..1.
+  Stops dos beats em `0.14`, `0.40` e `0.68` — a pré-introdução é curta e o
+  primeiro scroll já entra no produto. Nada de wheel hijack.
+- **Toque**: sem pin; o fluxo é normal e um timeout de 4,8 s troca a cena.
+- **Círculo de troca de tela**: a captura ativa é revelada por
+  `clip-path: circle(0% at 50% 112%)` → `circle(170% at 50% 112%)`; a tela
+  anterior fica visível em volta do círculo. Sem cortina branca/degradê.
+- **Texto de fundo**: sting único de 1,8 s (entra deslizando de lado, segura e
+  sai rápido). O scroll só dispara o beat; não move o texto frame a frame.
+- **Fatos**: entram com giro 3D (`rotateX`) e a lista cresce um por cena.
+- **prefers-reduced-motion**: o pin continua. As transições únicas de cena
+  (entrada do case, recuo do hero, câmera, círculo das telas, fundo, ghost,
+  manchete e fatos) continuam; só o float do iPhone fica mais lento.
 
 ## Arquivos
 
 | Arquivo | Papel |
 |---|---|
-| `src/pages/components/FeaturedProject.jsx` | orquestra scroll, timer, beats e som |
+| `src/pages/components/FeaturedProject.jsx` | orquestra scroll, timer, cenas e som |
 | `src/lib/useStickyProgress.js` | progresso do trilho sticky (rAF + passive) |
-| `src/lib/featuredStory.js` | texto dos beats (fora de `pages` para não virar rota) |
+| `src/lib/featuredStory.js` | textos/linhas dos beats e stops do progresso |
 | `src/pages/components/featured/*` | header, história, iPhone, CTAs e fatos |
 | `src/styles/globals.css` | bloco `.fp-*` |
 
@@ -64,22 +78,20 @@ com captura de demonstração e uma história em três beats.
   guarda para renderizar sozinhos e `featuredStory` fica em `src/lib`.
 - O primeiro fold precisa caber em `100svh` no desktop (padding 4,25rem para
   não ficar sob o header fixo quando ele reaparece).
-- Os fatos não usam `Reveal`: ficam no rodapé de uma cena pinada e precisam
-  estar visíveis no primeiro frame.
-- O header esconde ao descer e volta ao subir; o topo do stage tem padding
-  suficiente para o título não ficar atrás dele.
-- `#featured-project` começa no topo do trilho; o link do menu e os dots
-  usam `getBoundingClientRect().top + scrollY` (não `offsetTop`, que é
-  relativo à seção posicionada).
+- Os fatos não usam `Reveal`: são revelados por `activeCount`/classe.
+- A pré-introdução usa `display:none` para fatos/CTA e esconde o iPhone em
+  `position:absolute`; a cena 1 restaura o grid.
+- `#featured-project` começa no topo do trilho; os dots usam
+  `getBoundingClientRect().top + scrollY` (não `offsetTop`).
 
 ## Som
 
 O tema instrumental do hero (`public/audio/hero-theme.webm` + `.mp3`) é
 pré-carregado por `src/lib/typingSound.js` (sem tocar) e só começa depois do
-gesto "Iniciar":
+gesto “Iniciar”:
 
 - loop de 48 s, mixado a ~-19 LUFS e tocado com ganho 0.4;
 - fade-in de 1,2 s e fade-out de 0,6 s no botão de som;
-- pausa quando o hero sai da viewport (IntersectionObserver) e quando a aba
-  fica oculta; retoma ao voltar;
-- "Sem som" não toca o arquivo; o tema pode ter sido pré-carregado.
+- o áudio nasce desligado em toda visita; “Iniciar” liga música + digitação;
+- clicar em “Ver projetos” ou sair do hero desliga o áudio de vez;
+- “Sem som” não toca o arquivo; o tema pode ter sido pré-carregado.

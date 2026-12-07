@@ -9,7 +9,7 @@ import ProjectActions from '@/pages/components/featured/ProjectActions';
 import ProjectHighlights from '@/pages/components/featured/ProjectHighlights';
 import ProjectShowcase from '@/pages/components/featured/ProjectShowcase';
 import ProjectStory from '@/pages/components/featured/ProjectStory';
-import { BEATS, BEAT_SPAN } from '@/lib/featuredStory';
+import { BEATS, BEAT_STOPS, beatIndexForProgress } from '@/lib/featuredStory';
 
 const HIGHLIGHTS = [
   {
@@ -19,10 +19,10 @@ const HIGHLIGHTS = [
     text: 'Saldo, receitas, despesas e evolução do mês.',
   },
   {
-    icon: 'calendar',
-    short: 'Fechamento',
-    title: 'Fechamento mensal',
-    text: 'Pago, pendente e o mês fechando em uma tela.',
+    icon: 'list',
+    short: 'Transações',
+    title: 'Transações no lugar',
+    text: 'Cada entrada e saída por categoria, filtro e período.',
   },
   {
     icon: 'building',
@@ -32,7 +32,7 @@ const HIGHLIGHTS = [
   },
 ];
 
-const GHOSTS = ['problema.', 'virada.', 'resultado.'];
+const GHOSTS = ['problema.', 'virada.', 'controle.', 'resultado.'];
 
 // Case 01: o Finly vira uma cena de produto, não um card. No desktop a
 // seção pina por três telas e a história avança com o scroll (câmera no
@@ -56,8 +56,7 @@ const FeaturedProject = () => {
 
   const handleProgress = useCallback((value) => {
     setProgress(value);
-    const next = Math.min(BEATS.length - 1, Math.floor(value / BEAT_SPAN + 0.0001));
-    goToBeat(next);
+    goToBeat(beatIndexForProgress(value));
   }, [goToBeat]);
 
   // Só mede o trilho quando a cena realmente pina (desktop + motion).
@@ -102,7 +101,9 @@ const FeaturedProject = () => {
       if (el) {
         const distance = Math.max(1, el.offsetHeight - window.innerHeight);
         const top = el.getBoundingClientRect().top + window.scrollY;
-        const ratio = index === 0 ? 0.02 : index === BEATS.length - 1 ? 0.82 : (index + 0.5) * BEAT_SPAN;
+        const start = index === 0 ? 0 : BEAT_STOPS[index - 1];
+        const end = index === BEATS.length - 1 ? 1 : BEAT_STOPS[index];
+        const ratio = index === 0 ? 0.02 : (start + end) / 2;
         window.scrollTo({ top: top + distance * ratio, behavior: 'smooth' });
         return;
       }
@@ -111,6 +112,12 @@ const FeaturedProject = () => {
   }, [pinned, trackRef, goToBeat]);
 
   if (!project) return null;
+
+  const factsOn = beat > 0;
+  const activeFacts = !pinned ? HIGHLIGHTS.length : Math.min(HIGHLIGHTS.length, beat);
+  const ctaVisible = !pinned ? beat > 0 : beat === BEATS.length - 1;
+  const actionsVisible = beat > 0;
+  const phoneEntered = stageInView && beat > 0;
 
   return (
     <section id="featured-project" aria-labelledby="featured-title" className="fp-section">
@@ -121,8 +128,13 @@ const FeaturedProject = () => {
           data-beat={beat}
         >
           <div className="fp-stage-halo" aria-hidden="true" />
-          <p className="fp-ghost" aria-hidden="true" key={beat}>
-            {GHOSTS[beat]}
+          <p className="fp-ghost" aria-hidden="true">
+            <span
+              className="fp-ghost-word"
+              key={`${beat}-${stageInView ? 'in' : 'out'}`}
+            >
+              {GHOSTS[beat]}
+            </span>
           </p>
 
           <div className={`${HOME_CONTAINER} fp-stage-inner`}>
@@ -137,15 +149,27 @@ const FeaturedProject = () => {
                   onSelect={handleSelect}
                 />
 
-                <ProjectActions project={project} tags={project.tags} />
+                <ProjectActions
+                  project={project}
+                  tags={project.tags}
+                  visible={actionsVisible}
+                  ctaVisible={ctaVisible}
+                />
 
-                <div className="fp-facts">
+                <div
+                  className={`fp-facts${factsOn ? ' is-on' : ''}`}
+                  aria-hidden={factsOn ? undefined : true}
+                >
                   <p className="fp-facts-label">Dentro do produto</p>
-                  <ProjectHighlights items={HIGHLIGHTS} />
+                  <ProjectHighlights
+                    items={HIGHLIGHTS}
+                    activeCount={activeFacts}
+                    entered={stageInView}
+                  />
                 </div>
               </div>
 
-              <ProjectShowcase project={project} beat={beat} entered={stageInView} />
+              <ProjectShowcase project={project} beat={beat} entered={phoneEntered} />
             </div>
           </div>
         </div>

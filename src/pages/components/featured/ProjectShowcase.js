@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import SmartImage from '@/pages/components/SmartImage';
 import useTilt from '@/lib/useTilt';
 
@@ -24,7 +25,17 @@ const SCREENS = [
 // crossfade curto; a câmera do aparelho muda de leve.
 const ProjectShowcase = ({ project, beat = 0, entered = false }) => {
   const tilt = useTilt({ max: 5 });
-  const screen = SCREENS[beat] || SCREENS[0];
+  const screenIndex = Math.max(0, Math.min(SCREENS.length - 1, beat - 1));
+  const screen = SCREENS[screenIndex];
+  const [prevIndex, setPrevIndex] = useState(screenIndex);
+  const lastScreen = useRef(screenIndex);
+
+  useEffect(() => {
+    if (lastScreen.current !== screenIndex) {
+      setPrevIndex(lastScreen.current);
+      lastScreen.current = screenIndex;
+    }
+  }, [screenIndex]);
 
   if (!project) return null;
 
@@ -51,23 +62,27 @@ const ProjectShowcase = ({ project, beat = 0, entered = false }) => {
             </div>
 
             <div className="fp-phone-shots">
-              {SCREENS.map((item, index) => (
-                <div
-                  key={item.src}
-                  className={`fp-phone-shot${index === beat ? ' is-active' : ''}`}
-                  aria-hidden={index !== beat}
-                >
-                  <SmartImage
-                    src={item.src}
-                    alt={item.alt}
-                    width={390}
-                    height={780}
-                    sizes="(max-width: 1023px) 58vw, 320px"
-                    loading="eager"
-                    className="h-full w-full object-contain object-top"
-                  />
-                </div>
-              ))}
+              {SCREENS.map((item, index) => {
+                const active = index === screenIndex;
+                const previous = !active && index === prevIndex;
+                return (
+                  <div
+                    key={item.src}
+                    className={`fp-phone-shot${active ? ' is-active' : ''}${previous ? ' is-prev' : ''}`}
+                    aria-hidden={active ? undefined : true}
+                  >
+                    <SmartImage
+                      src={item.src}
+                      alt={item.alt}
+                      width={390}
+                      height={780}
+                      sizes="(max-width: 1023px) 58vw, 320px"
+                      loading="eager"
+                      className="h-full w-full object-contain object-top"
+                    />
+                  </div>
+                );
+              })}
             </div>
 
             <span className="fp-glare" aria-hidden="true" />
