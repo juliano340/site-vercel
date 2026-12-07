@@ -173,6 +173,8 @@ const FeaturedProject = () => {
             </div>
           </div>
         </div>
+
+        <div className="fp-exit-runway" data-progress-ignore aria-hidden="true" />
       </div>
     </section>
   );

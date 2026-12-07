@@ -16,17 +16,36 @@ de fora e a história é contada em **quatro cenas**.
 - As transições de cena continuam ativas mesmo com `prefers-reduced-motion`; só
   o float do aparelho fica mais lento.
 
+## Saída de cena (case → Portfólio)
+
+- O Portfólio é a folha escura (`.scene-outro`) que sobe por cima do case,
+  espelhando a entrada: o case continua `sticky` e a folha cresce por baixo.
+- Antes de cobrir, o **case sobe 5rem** junto com a chegada da folha — o mesmo
+  "leve scroll para cima" que o hero faz antes de prender. Nesse trecho a base
+  do case e o topo da folha ficam exatamente encaixados, então a próxima cena
+  aparece na base sem ser empurrada.
+- Só depois dessa subida a folha começa a cobrir o case; quanto mais cobre,
+  mais o case escurece (`--cover`). O progresso é contínuo e vem do scroll
+  (`--exit` e `--cover` em `.scene-flow`), não de um pulo no fim.
+- O trecho de saída é reservado por `.fp-exit-runway` (100vh) no fim do
+  `.fp-track`: o progresso da história ignora esse pedaço (`data-progress-ignore`).
+- A folha e o case compartilham o mesmo raio (`--scene-sheet-radius`) e a mesma
+  sombra; por isso as curvas dos dois componentes batem.
+- No celular o case não é pinado: o fluxo continua natural, com a folha
+  encostando 1rem por cima da cena anterior.
+
 ## Estrutura
 
 ```
 #featured-project
-└─ .fp-track            (240vh no desktop)
+└─ .fp-track            (340vh no desktop: 240vh de história + 100vh de saída)
    └─ .fp-stage         (sticky, 100svh)
       ├─ .fp-stage-halo
       ├─ .fp-ghost      ("problema." → "virada." → "controle." → "resultado.")
       └─ .fp-stage-inner
          ├─ FeaturedHeader
          └─ .fp-grid    (história + fatos + CTA | iPhone)
+   └─ .fp-exit-runway   (100vh, absoluto, invisível)
 ```
 
 ## As quatro cenas

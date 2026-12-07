@@ -483,6 +483,52 @@ body {
     z-index: 1;
 }
 
+/* Saída: o Portfólio sobe como uma folha escura por cima da cena do
+   case. Antes de cobrir, o case sobe um pouco (como o hero antes de
+   prender) e a próxima folha aparece na base; só então ela cobre. */
+.scene-flow {
+    --scene-sheet-radius: clamp(1.5rem, 2.2vw, 2.75rem);
+    --exit: 0;
+    --cover: 0;
+    --exit-lift: 5rem;
+    position: relative;
+}
+
+.scene-outro {
+    position: relative;
+    z-index: 2;
+    margin-top: -1.5rem;
+    border-radius: var(--scene-sheet-radius) var(--scene-sheet-radius) 0 0;
+    background: var(--color-background);
+    box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+    .scene-outro {
+        margin-top: calc(-100vh - var(--exit-lift));
+        /* A folha precisa cobrir também os 5rem que o case sobe na saída;
+           sem isso sobra uma faixa do hero no fim do trilho (o "rombo"
+           entre o Portfólio e o GitHub). */
+        min-height: calc(100vh + var(--exit-lift));
+    }
+
+    /* O case sobe junto com a chegada da folha (como o hero antes de
+       prender) para a próxima cena aparecer na base; só então a folha
+       começa a cobrir o case. `--exit` = subida, `--cover` = cobertura. */
+    .scene-flow .fp-stage {
+        transform: translateY(calc(var(--exit) * -1 * var(--exit-lift)));
+        filter: brightness(calc(1 - var(--cover) * 0.35))
+            saturate(calc(1 - var(--cover) * 0.05));
+    }
+}
+
+@media (max-width: 1023px) {
+    .scene-outro {
+        margin-top: -1rem;
+    }
+}
+
 /* O recuo do hero é uma transição única de cena; mantém o elástico
    mesmo com reduced motion (o resto da cena continua estático). */
 
@@ -500,6 +546,23 @@ body {
     position: relative;
 }
 
+.fp-exit-runway {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .fp-exit-runway {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: block;
+        height: 100vh;
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+
 .fp-stage {
     --fp-bg: #f5f5f7;
     --fp-fg: #1d1d1f;
@@ -514,7 +577,7 @@ body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border-radius: 1.75rem 1.75rem 0 0;
+    border-radius: var(--scene-sheet-radius) var(--scene-sheet-radius) 0 0;
     background: var(--fp-bg);
     color: var(--fp-fg);
     box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.4);
@@ -1564,14 +1627,13 @@ body {
    perderia a leitura de produto. */
 @media (min-width: 1024px) {
     .fp-track {
-        height: 240vh;
+        height: 340vh;
     }
 
     .fp-stage {
         position: sticky;
         top: 0;
         height: 100svh;
-        border-radius: 2rem 2rem 0 0;
     }
 
     .fp-stage-inner {
@@ -1583,7 +1645,7 @@ body {
 /* ── Mobile: uma coluna, fluxo normal ────────────── */
 @media (max-width: 1023px) {
     .fp-stage {
-        border-radius: 1.5rem 1.5rem 0 0;
+        border-radius: var(--scene-sheet-radius) var(--scene-sheet-radius) 0 0;
     }
 
     .fp-stage-inner {
@@ -2509,3 +2571,6 @@ body {
         animation: fp-cta-glow 0.9s ease-out 0.18s both !important;
     }
 }
+
+/* A saída do case é conduzida pelo próprio scroll: a subida e a cobertura
+   têm progresso contínuo, sem duração própria para restaurar aqui. */

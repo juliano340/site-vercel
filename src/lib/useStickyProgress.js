@@ -23,7 +23,11 @@ const useStickyProgress = (onProgress, { enabled = true } = {}) => {
     const measure = () => {
       rafRef.current = 0;
       const rect = el.getBoundingClientRect();
-      const distance = Math.max(1, el.offsetHeight - window.innerHeight);
+      // O trilho pode ter um trecho final de saída (runway) que não conta
+      // no progresso da história; ele fica reservado para a próxima cena.
+      const ignored = el.querySelector('[data-progress-ignore]');
+      const offset = ignored ? ignored.offsetHeight : 0;
+      const distance = Math.max(1, el.offsetHeight - offset - window.innerHeight);
       const value = Math.min(1, Math.max(0, -rect.top / distance));
       progressRef.current?.(value);
     };
