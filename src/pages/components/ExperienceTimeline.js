@@ -39,12 +39,27 @@ const TIMELINE = [
     highlight: 'Hotsites e blogs em WordPress.',
   },
   {
-    period: '2006 — 2020',
+    period: 'Jan 2021 — Mar 2022',
+    role: 'Customer Experience',
+    company: 'Appmax',
+    highlight: 'Atendimento a clientes em temas financeiros, acompanhamento de pedidos e integração entre empresas parceiras e consumidores.',
+  },
+  {
+    period: 'Fev 2009 — Jan 2020',
     role: 'Operador → Analista de Suporte',
-    company: 'Sicredi · Atento',
-    highlight: '14 anos de evolução: suporte a sistemas críticos e automação.',
+    company: 'Sicredi',
+    highlight: 'Onze anos de evolução interna: automação de processos, dashboards e suporte a sistemas críticos do banco.',
+  },
+  {
+    period: 'Jan 2006 — Fev 2009',
+    role: 'Assistente de Suporte a Internet',
+    company: 'Atento Brasil',
+    highlight: 'Suporte técnico aos clientes Terra em conexão, e-mail, VoIP e serviços online.',
   },
 ];
+
+// O resumo mostra as experiências mais recentes; o restante entra no "Ver mais".
+const INITIAL_JOBS = 5;
 
 const FORMACAO = [
   { period: '2026', name: 'Eng. de Qualidade e Teste de Software', place: 'PUC Minas' },
@@ -277,71 +292,97 @@ const WorkspacePortrait = () => {
   );
 };
 
-const ExperienceTimeline = () => (
-  <section id="percurso" aria-labelledby="percurso-title" className="scroll-mt-24 py-20 text-primary sm:py-24" style={{ background: 'var(--color-background-deep)' }}>
-    <div className={HOME_CONTAINER}>
-      <SectionHeader
-        number="04"
-        label="Percurso"
-        title="Experiência & formação"
-        description="Quase 20 anos entre suporte, QA e desenvolvimento — uma trajetória de evolução constante."
-      />
+const ExperienceTimeline = () => {
+  const [showAll, setShowAll] = useState(false);
+  const visibleJobs = showAll ? TIMELINE : TIMELINE.slice(0, INITIAL_JOBS);
+  const hiddenJobs = TIMELINE.length - INITIAL_JOBS;
 
-      <WorkspacePortrait />
+  return (
+    <section id="percurso" aria-labelledby="percurso-title" className="scroll-mt-24 py-20 text-primary sm:py-24" style={{ background: 'var(--color-background-deep)' }}>
+      <div className={HOME_CONTAINER}>
+        <SectionHeader
+          number="04"
+          label="Percurso"
+          title="Experiência & formação"
+          description="Quase 20 anos entre suporte, QA e desenvolvimento — uma trajetória de evolução constante."
+        />
 
-      <div className="grid gap-14 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)] lg:gap-20">
-        {/* Linha do tempo profissional */}
-        <ol id="percurso-title" aria-label="Experiência profissional" className="relative ml-3 border-l" style={{ borderColor: 'var(--color-border)' }}>
-          {TIMELINE.map((job, i) => (
-            <li key={`${job.company}-${job.period}`} className="relative pb-10 last:pb-0 pl-8 sm:pl-10">
-              <span
-                aria-hidden="true"
-                className="absolute -left-[7px] top-1 h-3.5 w-3.5 rounded-full"
-                style={{
-                  background: job.current ? 'var(--color-accent)' : 'var(--color-surface-raised)',
-                  boxShadow: job.current
-                    ? '0 0 0 4px rgba(var(--accent-rgb), 0.15), 0 0 12px rgba(var(--accent-rgb), 0.5)'
-                    : '0 0 0 3px var(--color-background-deep)',
-                }}
-              />
-              <Reveal delay={i * 0.06}>
-                <p className="text-xs font-bold uppercase tracking-[0.07em] text-muted">{job.period}</p>
-                <h3 className="mt-1 text-lg font-semibold text-primary">{job.role}</h3>
-                <p className="text-sm" style={{ color: job.current ? 'var(--color-accent)' : 'var(--color-muted)' }}>
-                  {job.company}
-                </p>
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">{job.highlight}</p>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
+        <WorkspacePortrait />
 
-        {/* Formação */}
-        <div>
-          <Reveal variant="right">
-            <h3 className="ds-h3 mb-8 text-primary">Formação</h3>
-            <ol className="space-y-6">
-              {FORMACAO.map((fc, i) => (
-                <li key={fc.name} className="mono-card-interactive block p-4">
-                  <Reveal delay={i * 0.08} variant="right">
-                    <p className="font-mono text-xs" style={{ color: 'var(--color-accent)' }}>{fc.period}</p>
-                    <p className="mt-1 font-semibold text-primary">{fc.name}</p>
-                    <p className="text-sm text-muted">{fc.place}</p>
+        <div className="grid gap-14 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)] lg:gap-20">
+          {/* Linha do tempo profissional */}
+          <div className="relative ml-3 border-l" style={{ borderColor: 'var(--color-border)' }}>
+            <ol id="percurso-title" aria-label="Experiência profissional" className="relative">
+              {visibleJobs.map((job, i) => (
+                <li key={`${job.company}-${job.period}`} className="relative pb-10 last:pb-0 pl-8 sm:pl-10">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-[7px] top-1 h-3.5 w-3.5 rounded-full"
+                    style={{
+                      background: job.current ? 'var(--color-accent)' : 'var(--color-surface-raised)',
+                      boxShadow: job.current
+                        ? '0 0 0 4px rgba(var(--accent-rgb), 0.15), 0 0 12px rgba(var(--accent-rgb), 0.5)'
+                        : '0 0 0 3px var(--color-background-deep)',
+                    }}
+                  />
+                  <Reveal delay={i * 0.06}>
+                    <p className="text-xs font-bold uppercase tracking-[0.07em] text-muted">{job.period}</p>
+                    <h3 className="mt-1 text-lg font-semibold text-primary">{job.role}</h3>
+                    <p className="text-sm" style={{ color: job.current ? 'var(--color-accent)' : 'var(--color-muted)' }}>
+                      {job.company}
+                    </p>
+                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">{job.highlight}</p>
                   </Reveal>
                 </li>
               ))}
             </ol>
-          </Reveal>
 
-          <Reveal delay={0.2} variant="right" className="mt-10">
-            <Link href="/sobre" className="mono-focus-ring inline-flex min-h-11 items-center gap-2 text-sm font-bold hover:underline underline-offset-4">
-              Trajetória completa →
-            </Link>
-          </Reveal>
+            <div className="pl-8 pt-2 sm:pl-10">
+              <button
+                type="button"
+                onClick={() => setShowAll((prev) => !prev)}
+                aria-expanded={showAll}
+                aria-controls="percurso-title"
+                className="mono-focus-ring group inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary hover:underline underline-offset-4"
+              >
+                {showAll ? 'Ver menos experiências' : `Ver mais ${hiddenJobs} experiências`}
+                <span
+                  aria-hidden="true"
+                  className={`inline-block transition-transform duration-300 ${showAll ? 'rotate-180' : ''}`}
+                >
+                  ↓
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Formação */}
+          <div>
+            <Reveal variant="right">
+              <h3 className="ds-h3 mb-8 text-primary">Formação</h3>
+              <ol className="space-y-6">
+                {FORMACAO.map((fc, i) => (
+                  <li key={fc.name} className="mono-card-interactive block p-4">
+                    <Reveal delay={i * 0.08} variant="right">
+                      <p className="font-mono text-xs" style={{ color: 'var(--color-accent)' }}>{fc.period}</p>
+                      <p className="mt-1 font-semibold text-primary">{fc.name}</p>
+                      <p className="text-sm text-muted">{fc.place}</p>
+                    </Reveal>
+                  </li>
+                ))}
+              </ol>
+            </Reveal>
+
+            <Reveal delay={0.2} variant="right" className="mt-10">
+              <Link href="/sobre" className="mono-focus-ring inline-flex min-h-11 items-center gap-2 text-sm font-bold hover:underline underline-offset-4">
+                Trajetória completa →
+              </Link>
+            </Reveal>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 export default ExperienceTimeline;
