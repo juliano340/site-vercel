@@ -927,6 +927,62 @@ body {
     }
 }
 
+/* Saída de cena: as palavras se desmontam e saem antes de a próxima
+   manchete entrar. É transição única por beat, não um loop. */
+.fp-stage.is-deconstructing .fp-word {
+    animation: fp-word-out 0.4s cubic-bezier(0.55, 0, 0.8, 0.2) both;
+    animation-delay: calc(var(--i) * 14ms);
+}
+
+.fp-stage.is-deconstructing .fp-word:nth-child(odd) {
+    --fp-exit-x: -0.22em;
+    --fp-exit-r: -7deg;
+}
+
+.fp-stage.is-deconstructing .fp-word:nth-child(even) {
+    --fp-exit-x: 0.22em;
+    --fp-exit-r: 7deg;
+}
+
+@keyframes fp-word-out {
+    0% {
+        opacity: 1;
+        transform: none;
+        filter: blur(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-1.35em) translateX(var(--fp-exit-x, 0.35em)) rotate(var(--fp-exit-r, 9deg)) scale(0.9);
+        filter: blur(8px);
+    }
+}
+
+.fp-stage.is-deconstructing .fp-scene-tag,
+.fp-stage.is-deconstructing .fp-scene-text,
+.fp-stage.is-deconstructing .fp-story-nav {
+    animation: fp-scene-out 0.32s ease both;
+    pointer-events: none;
+}
+
+.fp-stage.is-deconstructing .fp-scene-text {
+    animation-delay: 40ms;
+}
+
+.fp-stage.is-deconstructing .fp-story-nav {
+    animation-delay: 70ms;
+}
+
+@keyframes fp-scene-out {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+    to {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
 .fp-story-nav {
     display: flex;
     align-items: center;
@@ -2515,6 +2571,29 @@ body {
         animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
         animation-fill-mode: both !important;
         animation-delay: 0.3s !important;
+    }
+}
+
+/* A desconstrução da saída também continua com reduced motion: é a
+   transição única entre uma cena e a próxima, não um efeito ambiente. */
+@media (prefers-reduced-motion: reduce) {
+    .fp-stage.is-deconstructing .fp-word {
+        animation: fp-word-out 0.4s cubic-bezier(0.55, 0, 0.8, 0.2) both !important;
+        animation-delay: calc(var(--i) * 14ms) !important;
+    }
+
+    .fp-stage.is-deconstructing .fp-scene-tag,
+    .fp-stage.is-deconstructing .fp-scene-text,
+    .fp-stage.is-deconstructing .fp-story-nav {
+        animation: fp-scene-out 0.32s ease both !important;
+    }
+
+    .fp-stage.is-deconstructing .fp-scene-text {
+        animation-delay: 40ms !important;
+    }
+
+    .fp-stage.is-deconstructing .fp-story-nav {
+        animation-delay: 70ms !important;
     }
 }
 

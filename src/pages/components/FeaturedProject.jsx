@@ -34,6 +34,10 @@ const HIGHLIGHTS = [
 
 const GHOSTS = ['problema.', 'virada.', 'controle.', 'resultado.'];
 
+// A saída da cena é uma desconstrução: as palavras saem antes de a próxima
+// manchete entrar. O atraso dá tempo para a informação acumulada se desfazer.
+const SCENE_EXIT_MS = 520;
+
 // Case 01: o Finly vira uma cena de produto, não um card. No desktop a
 // seção pina por três telas e a história avança com o scroll (câmera no
 // iPhone, fundo claro → escuro → claro). No toque ela volta a ser um
@@ -42,16 +46,54 @@ const FeaturedProject = () => {
   const project = projects.find(({ title }) => title === FEATURED_PROJECT_TITLE) || projects[0];
   const [stageRef, stageInView] = useInView({ threshold: 0.2, once: false });
   const [beat, setBeat] = useState(0);
+  const [exiting, setExiting] = useState(false);
   const [progress, setProgress] = useState(0);
   const [pinned, setPinned] = useState(false);
   const [reduced, setReduced] = useState(false);
   const beatRef = useRef(0);
+  const targetBeatRef = useRef(0);
+  const exitTimerRef = useRef(0);
 
-  const goToBeat = useCallback((next) => {
-    if (next === beatRef.current) return;
+  const commitBeat = useCallback((next) => {
     beatRef.current = next;
     setBeat(next);
+    setExiting(false);
     typingSound.beat?.();
+  }, []);
+
+  const goToBeat = useCallback((next) => {
+    targetBeatRef.current = next;
+
+    // Voltou para a cena atual antes de a saída terminar: cancela.
+    if (next === beatRef.current) {
+      if (exitTimerRef.current) {
+        window.clearTimeout(exitTimerRef.current);
+        exitTimerRef.current = 0;
+        setExiting(false);
+      }
+      return;
+    }
+
+    // Já está saindo: o alvo mais recente vale quando a saída terminar.
+    if (exitTimerRef.current) return;
+
+    setExiting(true);
+    exitTimerRef.current = window.setTimeout(() => {
+      exitTimerRef.current = 0;
+      const target = targetBeatRef.current;
+      if (target === beatRef.current) {
+        setExiting(false);
+        return;
+      }
+      commitBeat(target);
+    }, SCENE_EXIT_MS);
+  }, [commitBeat]);
+
+  useEffect(() => () => {
+    if (exitTimerRef.current) {
+      window.clearTimeout(exitTimerRef.current);
+      exitTimerRef.current = 0;
+    }
   }, []);
 
   const handleProgress = useCallback((value) => {
@@ -99,7 +141,10 @@ const FeaturedProject = () => {
     if (pinned) {
       const el = trackRef.current;
       if (el) {
-        const distance = Math.max(1, el.offsetHeight - window.innerHeight);
+        // Mesma distância usada pelo progresso: o runway de saída não conta.
+        const ignored = el.querySelector('[data-progress-ignore]');
+        const offset = ignored ? ignored.offsetHeight : 0;
+        const distance = Math.max(1, el.offsetHeight - offset - window.innerHeight);
         const top = el.getBoundingClientRect().top + window.scrollY;
         const start = index === 0 ? 0 : BEAT_STOPS[index - 1];
         const end = index === BEATS.length - 1 ? 1 : BEAT_STOPS[index];
@@ -124,7 +169,7 @@ const FeaturedProject = () => {
       <div ref={trackRef} className="fp-track">
         <div
           ref={stageRef}
-          className="fp-stage"
+          className={`fp-stage${exiting ? ' is-deconstructing' : ''}`}
           data-beat={beat}
         >
           <div className="fp-stage-halo" aria-hidden="true" />

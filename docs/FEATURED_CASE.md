@@ -74,6 +74,10 @@ de fora e a história é contada em **quatro cenas**.
 - **Círculo de troca de tela**: a captura ativa é revelada por
   `clip-path: circle(0% at 50% 112%)` → `circle(170% at 50% 112%)`; a tela
   anterior fica visível em volta do círculo. Sem cortina branca/degradê.
+- **Saída de cena**: ao trocar de beat, as palavras da manchete saem em
+  stagger (desconstrução: sobem, giram e borram) antes de a próxima cena
+  entrar. O beat só é comitado depois da saída (~520 ms), então a informação
+  acumulada tem tempo de se desfazer; rolar de volta cancela a saída.
 - **Texto de fundo**: sting único de 1,8 s (entra deslizando de lado, segura e
   sai rápido). O scroll só dispara o beat; não move o texto frame a frame.
 - **Fatos**: entram com giro 3D (`rotateX`) e a lista cresce um por cena.
