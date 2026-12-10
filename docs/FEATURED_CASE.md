@@ -68,8 +68,9 @@ de fora e a história é contada em **quatro cenas**.
 ## Comportamento
 
 - **Desktop**: `position: sticky` puro; o scroll move o progresso 0..1.
-  Stops dos beats em `0.14`, `0.40` e `0.68` — a pré-introdução é curta e o
-  primeiro scroll já entra no produto. Nada de wheel hijack.
+  Stops dos beats em `0.24`, `0.48` e `0.70` — a pré-introdução tem fôlego
+  para uma scrollada rápida não atropelar a cena do problema. Nada de wheel
+  hijack.
 - **Toque**: sem pin; o fluxo é normal e um timeout de 4,8 s troca a cena.
 - **Círculo de troca de tela**: a captura ativa é revelada por
   `clip-path: circle(0% at 50% 112%)` → `circle(170% at 50% 112%)`; a tela

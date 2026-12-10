@@ -47,8 +47,9 @@ export const BEATS = [
   },
 ];
 
-// A pré-introdução é curta: o primeiro scroll já entra no produto.
-export const BEAT_STOPS = [0.14, 0.4, 0.68];
+// A pré-introdução ganha mais fôlego: um scroll rápido de mouse não deve
+// atropelar a cena do problema e cair direto no produto.
+export const BEAT_STOPS = [0.24, 0.48, 0.7];
 
 export const beatIndexForProgress = (value) => {
   let index = 0;
