@@ -3,7 +3,6 @@ import SEO from '@/pages/components/SEO';
 import HeroSectionView from '@/pages/components/HeroSectionView';
 import FeaturedProject from '@/pages/components/FeaturedProject';
 import Portfolio from '@/pages/components/Portfolio';
-import GitHubActivity from '@/pages/components/GitHubActivity';
 import ExperienceTimeline from '@/pages/components/ExperienceTimeline';
 import CtaSection from '@/pages/components/CtaSection';
 import useInView from '@/lib/useInView';
@@ -108,7 +107,6 @@ const HomePage = () => {
       />
       <main id="home-content" tabIndex={-1}>
         <SceneFlow />
-        <GitHubActivity />
         <ExperienceTimeline />
         <CtaSection />
       </main>
