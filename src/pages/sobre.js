@@ -5,7 +5,7 @@ import SmartImage from '@/pages/components/SmartImage';
 const EXPERIENCES = [
   {
     period: 'Nov 2026 — Atual',
-    role: 'Analista de Negócios e Sistemas Jr.',
+    role: 'Analista de Negócios e Sistemas',
     company: 'Webcontinental',
     description:
       'Sustentação de sistemas e monitoramento de integrações: fluxos de pedidos de venda entre plataformas e integradores, tratamento de falhas e análise de incidentes para continuidade dos serviços de TI.',

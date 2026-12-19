@@ -9,7 +9,7 @@ import { HOME_CONTAINER } from '@/lib/homePresentation';
 const TIMELINE = [
   {
     period: 'Nov 2026 — Atual',
-    role: 'Analista de Negócios e Sistemas Jr.',
+    role: 'Analista de Negócios e Sistemas',
     company: 'Webcontinental',
     highlight: 'Sustentação de sistemas e monitoramento de integrações: fluxos de pedidos de venda entre plataformas e integradores, tratamento de falhas e análise de incidentes para continuidade dos serviços de TI.',
     current: true,
