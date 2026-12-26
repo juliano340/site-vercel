@@ -180,7 +180,7 @@ const Sobre = () => {
                   <li className="relative">
                     <span aria-hidden="true" className="absolute -left-[27px] top-1.5 h-2 w-2 rounded-full bg-[var(--color-accent)]" />
                     <p className="text-xs font-bold uppercase tracking-[0.07em] text-muted">2019</p>
-                    <h3 className="mt-1 text-lg font-semibold text-primary">MBA Gestão Empresarial e Marketing Digital</h3>
+                    <h3 className="mt-1 text-lg font-semibold text-primary">MBA Gestão Comercial e Marketing Digital</h3>
                     <p className="text-sm text-muted">Uninter</p>
                   </li>
                   <li className="relative">
