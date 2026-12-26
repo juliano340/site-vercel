@@ -1,225 +1,162 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import useInView from '@/lib/useInView';
-import useStickyProgress from '@/lib/useStickyProgress';
+import { useEffect, useRef, useState } from 'react';
+import SmartImage from '@/pages/components/SmartImage';
 import projects, { FEATURED_PROJECT_TITLE } from '@/lib/projects';
-import typingSound from '@/lib/typingSound';
-import { HOME_CONTAINER } from '@/lib/homePresentation';
-import FeaturedHeader from '@/pages/components/featured/FeaturedHeader';
-import ProjectActions from '@/pages/components/featured/ProjectActions';
-import ProjectHighlights from '@/pages/components/featured/ProjectHighlights';
-import ProjectShowcase from '@/pages/components/featured/ProjectShowcase';
-import ProjectStory from '@/pages/components/featured/ProjectStory';
-import { BEATS, BEAT_STOPS, beatIndexForProgress } from '@/lib/featuredStory';
+import { HOME_BUTTON, HOME_CONTAINER } from '@/lib/homePresentation';
 
-const HIGHLIGHTS = [
+const CHAPTERS = [
   {
-    icon: 'chart',
-    short: 'Dashboard',
-    title: 'Dashboard em tempo real',
-    text: 'Saldo, receitas, despesas e evolução do mês.',
+    label: 'Dashboard',
+    title: 'Quanto sobra depois das contas',
+    text: 'Saldo, faturas e gastos fixos na mesma tela. O app desconta o que falta pagar e mostra o que está livre no mês.',
+    src: '/images/finly-dashboard.webp',
+    alt: 'Dashboard do Finly com saldo em contas, valor a pagar e valor disponível no mês',
   },
   {
-    icon: 'list',
-    short: 'Transações',
-    title: 'Transações no lugar',
-    text: 'Cada entrada e saída por categoria, filtro e período.',
+    label: 'Transações',
+    title: 'Cada gasto fácil de achar',
+    text: 'Receitas e despesas de cada mês, com filtros e categorias.',
+    src: '/images/finly-transactions.webp',
+    alt: 'Tela de transações do Finly com receitas, despesas, filtros e categorias',
   },
   {
-    icon: 'building',
-    short: 'PF + PJ',
-    title: 'PF e PJ sem mistura',
-    text: 'Empresa e vida pessoal em espaços separados.',
+    label: 'Visão conjunta',
+    title: 'Empresa e vida pessoal, lado a lado',
+    text: 'São dois espaços separados e uma visão que soma os dois, sem contar em dobro o que passa de um para o outro.',
+    src: '/images/finly-consolidado.webp',
+    alt: 'Visão conjunta do Finly com o resultado da empresa e o resultado pessoal',
   },
 ];
 
-const GHOSTS = ['problema.', 'virada.', 'controle.', 'resultado.'];
-
-// A saída da cena é uma desconstrução: as palavras saem antes de a próxima
-// manchete entrar. O atraso dá tempo para a informação acumulada se desfazer.
-const SCENE_EXIT_MS = 520;
-
-// Case 01: o Finly vira uma cena de produto, não um card. No desktop a
-// seção pina por três telas e a história avança com o scroll (câmera no
-// iPhone, fundo claro → escuro → claro). No toque ela volta a ser um
-// fluxo normal com troca automática. Reduced motion vê tudo estático.
+// Case 01. O texto rola no fluxo normal da página; no desktop o celular
+// acompanha ao lado (sticky) e só troca de tela. No mobile cada capítulo
+// traz a própria imagem. Nenhum conteúdo depende da animação para aparecer.
 const FeaturedProject = () => {
   const project = projects.find(({ title }) => title === FEATURED_PROJECT_TITLE) || projects[0];
-  const [stageRef, stageInView] = useInView({ threshold: 0.2, once: false });
-  const [beat, setBeat] = useState(0);
-  const [exiting, setExiting] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [pinned, setPinned] = useState(false);
-  const [reduced, setReduced] = useState(false);
-  const beatRef = useRef(0);
-  const targetBeatRef = useRef(0);
-  const exitTimerRef = useRef(0);
+  const chapterRefs = useRef([]);
+  const [active, setActive] = useState(0);
 
-  const commitBeat = useCallback((next) => {
-    beatRef.current = next;
-    setBeat(next);
-    setExiting(false);
-    typingSound.beat?.();
-  }, []);
-
-  const goToBeat = useCallback((next) => {
-    targetBeatRef.current = next;
-
-    // Voltou para a cena atual antes de a saída terminar: cancela.
-    if (next === beatRef.current) {
-      if (exitTimerRef.current) {
-        window.clearTimeout(exitTimerRef.current);
-        exitTimerRef.current = 0;
-        setExiting(false);
-      }
-      return;
-    }
-
-    // Já está saindo: o alvo mais recente vale quando a saída terminar.
-    if (exitTimerRef.current) return;
-
-    setExiting(true);
-    exitTimerRef.current = window.setTimeout(() => {
-      exitTimerRef.current = 0;
-      const target = targetBeatRef.current;
-      if (target === beatRef.current) {
-        setExiting(false);
-        return;
-      }
-      commitBeat(target);
-    }, SCENE_EXIT_MS);
-  }, [commitBeat]);
-
-  useEffect(() => () => {
-    if (exitTimerRef.current) {
-      window.clearTimeout(exitTimerRef.current);
-      exitTimerRef.current = 0;
-    }
-  }, []);
-
-  const handleProgress = useCallback((value) => {
-    setProgress(value);
-    goToBeat(beatIndexForProgress(value));
-  }, [goToBeat]);
-
-  // Só mede o trilho quando a cena realmente pina (desktop + motion).
-  const trackRef = useStickyProgress(handleProgress, { enabled: pinned });
-
+  // Capítulo ativo = o último que já passou do meio da viewport. É calculado
+  // só pela posição atual: rolagem rápida, salto ou volta ao topo sempre
+  // mostram a tela certa.
   useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 1024px)');
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    const sync = () => {
-      setPinned(desktop.matches);
-      setReduced(motion.matches);
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const middle = window.innerHeight / 2;
+      const index = chapterRefs.current.findLastIndex(
+        (el) => el && el.getBoundingClientRect().top <= middle,
+      );
+      setActive(Math.max(0, index));
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(update);
     };
 
-    sync();
-    desktop.addEventListener?.('change', sync);
-    motion.addEventListener?.('change', sync);
+    schedule();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
     return () => {
-      desktop.removeEventListener?.('change', sync);
-      motion.removeEventListener?.('change', sync);
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
     };
   }, []);
-
-  // No toque, a história continua sozinha enquanto a cena está visível.
-  // O timeout depende do beat, então clicar num indicador reinicia a espera.
-  useEffect(() => {
-    if (pinned || reduced || !stageInView) return undefined;
-    const id = window.setTimeout(() => {
-      goToBeat((beat + 1) % BEATS.length);
-    }, 4800);
-    return () => window.clearTimeout(id);
-  }, [pinned, reduced, stageInView, beat, goToBeat]);
-
-  // Um whoosh baixo quando o case entra na tela, se o som estiver ligado.
-  useEffect(() => {
-    if (stageInView) typingSound.featuredIn?.();
-  }, [stageInView]);
-
-  const handleSelect = useCallback((index) => {
-    if (pinned) {
-      const el = trackRef.current;
-      if (el) {
-        // Mesma distância usada pelo progresso: o runway de saída não conta.
-        const ignored = el.querySelector('[data-progress-ignore]');
-        const offset = ignored ? ignored.offsetHeight : 0;
-        const distance = Math.max(1, el.offsetHeight - offset - window.innerHeight);
-        const top = el.getBoundingClientRect().top + window.scrollY;
-        const start = index === 0 ? 0 : BEAT_STOPS[index - 1];
-        const end = index === BEATS.length - 1 ? 1 : BEAT_STOPS[index];
-        const ratio = index === 0 ? 0.02 : (start + end) / 2;
-        window.scrollTo({ top: top + distance * ratio, behavior: 'smooth' });
-        return;
-      }
-    }
-    goToBeat(index);
-  }, [pinned, trackRef, goToBeat]);
-
-  if (!project) return null;
-
-  const factsOn = beat > 0;
-  const activeFacts = !pinned ? HIGHLIGHTS.length : Math.min(HIGHLIGHTS.length, beat);
-  const ctaVisible = !pinned ? beat > 0 : beat === BEATS.length - 1;
-  const actionsVisible = beat > 0;
-  const phoneEntered = stageInView && beat > 0;
 
   return (
-    <section id="featured-project" aria-labelledby="featured-title" className="fp-section">
-      <div ref={trackRef} className="fp-track">
-        <div
-          ref={stageRef}
-          className={`fp-stage${exiting ? ' is-deconstructing' : ''}`}
-          data-beat={beat}
-        >
-          <div className="fp-stage-halo" aria-hidden="true" />
-          <p className="fp-ghost" aria-hidden="true">
-            <span
-              className="fp-ghost-word"
-              key={`${beat}-${stageInView ? 'in' : 'out'}`}
+    <section id="featured-project" aria-labelledby="featured-title" className="bg-surface">
+      <div className={`${HOME_CONTAINER} py-20 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-16 lg:py-0`}>
+        <div>
+          <header className="lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:py-24">
+            <p className="ds-label mb-4 flex items-center gap-3">
+              <span
+                className="inline-flex h-6 items-center rounded-full px-2 font-mono text-[0.65rem]"
+                style={{
+                  background: 'rgba(var(--accent-rgb), 0.08)',
+                  color: 'var(--color-accent)',
+                  border: '1px solid rgba(var(--accent-rgb), 0.2)',
+                }}
+              >
+                01
+              </span>
+              Projeto em destaque
+            </p>
+            <h2
+              id="featured-title"
+              className="ds-h1 max-w-2xl text-balance text-primary lg:text-5xl lg:leading-[1.1]"
             >
-              {GHOSTS[beat]}
-            </span>
-          </p>
+              {project.title}: finanças pessoais e da empresa, sem misturar.
+            </h2>
+            <p className="ds-body-lg mt-5 max-w-xl text-muted">
+              Criei este app para controlar receitas, despesas e o planejamento do mês. Está no ar.
+            </p>
+            <a
+              href={project.projectUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${HOME_BUTTON} mt-8 w-full sm:w-auto lg:self-start`}
+            >
+              Abrir o {project.title}<span className="sr-only"> (nova aba)</span>
+            </a>
+            <p className="mt-8 max-w-xl text-sm leading-relaxed text-muted">{project.tags.join(' · ')}</p>
+          </header>
 
-          <div className={`${HOME_CONTAINER} fp-stage-inner`}>
-            <FeaturedHeader project={project} />
-
-            <div className="fp-grid">
-              <div className="fp-copy">
-                <ProjectStory
-                  beat={beat}
-                  progress={pinned ? progress : null}
-                  entered={stageInView}
-                  onSelect={handleSelect}
-                />
-
-                <ProjectActions
-                  project={project}
-                  tags={project.tags}
-                  visible={actionsVisible}
-                  ctaVisible={ctaVisible}
-                />
-
+          <ol className="mt-16 grid gap-16 lg:mt-0 lg:block lg:pb-[12svh]">
+            {CHAPTERS.map((chapter, index) => (
+              <li
+                key={chapter.label}
+                ref={(el) => { chapterRefs.current[index] = el; }}
+                className="lg:flex lg:min-h-[64svh] lg:flex-col lg:justify-center"
+              >
                 <div
-                  className={`fp-facts${factsOn ? ' is-on' : ''}`}
-                  aria-hidden={factsOn ? undefined : true}
+                  className={`lg:border-l-2 lg:pl-8 lg:transition-colors lg:duration-300 ${
+                    active === index ? 'lg:border-[var(--color-accent)]' : 'lg:border-[var(--color-surface-raised)]'
+                  }`}
                 >
-                  <p className="fp-facts-label">Dentro do produto</p>
-                  <ProjectHighlights
-                    items={HIGHLIGHTS}
-                    activeCount={activeFacts}
-                    entered={stageInView}
+                  <p className="ds-label mb-3">{chapter.label}</p>
+                  <h3 className="ds-h3 max-w-lg text-balance text-primary lg:text-4xl lg:leading-tight">{chapter.title}</h3>
+                  <p className="ds-body mt-4 max-w-lg text-muted lg:text-lg">{chapter.text}</p>
+                </div>
+
+                <div className="relative mt-6 aspect-[4/5] overflow-hidden rounded-2xl sm:max-w-sm lg:hidden">
+                  <SmartImage
+                    src={chapter.src}
+                    alt={chapter.alt}
+                    fill
+                    sizes="(max-width: 639px) 100vw, 384px"
+                    className="object-cover object-top"
                   />
                 </div>
-              </div>
+              </li>
+            ))}
+          </ol>
+        </div>
 
-              <ProjectShowcase project={project} beat={beat} entered={phoneEntered} />
+        <div className="hidden lg:block">
+          <div className="sticky top-0 flex h-[100svh] items-center justify-center">
+            <div className="w-[min(20rem,calc((100svh-11rem)/2))] rounded-[2.75rem] bg-black p-2.5 shadow-overlay ring-1 ring-white/15">
+              <div className="overflow-hidden rounded-[2.15rem] bg-white">
+                <div className="flex h-8 items-end justify-center" aria-hidden="true">
+                  <span className="h-5 w-20 rounded-full bg-black" />
+                </div>
+                {/* As telas ficam empilhadas: a de cima aparece ou some sobre
+                    a anterior, sem piscar o fundo no meio da troca. */}
+                <div className="relative aspect-[1/2]">
+                  {CHAPTERS.map((chapter, index) => (
+                    <div
+                      key={chapter.src}
+                      aria-hidden={index === active ? undefined : true}
+                      className={`absolute inset-0 transition-opacity duration-300 ease-out ${
+                        index <= active ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    >
+                      <SmartImage src={chapter.src} alt={chapter.alt} fill sizes="320px" className="object-cover object-top" />
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
-
-        <div className="fp-exit-runway" data-progress-ignore aria-hidden="true" />
       </div>
     </section>
   );

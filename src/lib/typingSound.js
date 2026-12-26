@@ -389,38 +389,6 @@ export function pop() {
   whoosh(audio, audio.currentTime, { duration: 0.18, from: 600, to: 1300, level: 0.05 });
 }
 
-// Entrada do case 01: whoosh mais baixo e curto.
-export function featuredIn() {
-  if (!enabled) return;
-  const audio = getContext();
-  if (!audio || audio.state !== 'running') return;
-  const when = audio.currentTime;
-  whoosh(audio, when, { duration: 0.6, from: 180, to: 900, level: 0.05, panFrom: -0.2, panTo: 0.25 });
-  tone(audio, when + 0.08, { from: 98, duration: 0.35, level: 0.03 });
-}
-
-// Troca de beat da história do case: um tick bem baixo.
-export function beat() {
-  if (!enabled) return;
-  const audio = getContext();
-  if (!audio || audio.state !== 'running') return;
-  const when = audio.currentTime;
-  playNoise(audio, when, {
-    filter: 'bandpass',
-    frequency: 1500 + Math.random() * 300,
-    q: 1.2,
-    decay: 0.02,
-    level: 0.06,
-  });
-  playNoise(audio, when, {
-    filter: 'lowpass',
-    frequency: 300,
-    q: 0.7,
-    decay: 0.05,
-    level: 0.03,
-  });
-}
-
 const typingSound = {
   hydrate,
   isEnabled,
@@ -432,8 +400,6 @@ const typingSound = {
   sceneIn,
   land,
   pop,
-  featuredIn,
-  beat,
   preloadTheme,
   pauseAmbience,
   resumeAmbience,

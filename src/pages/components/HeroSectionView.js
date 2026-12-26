@@ -31,9 +31,8 @@ const scrollToSection = (event, id) => {
   if (!target) return;
   event.preventDefault();
 
-  const header = document.querySelector('nav');
-  const offset = (header ? header.offsetHeight : 0) + 24;
-  const desiredTop = () => target.getBoundingClientRect().top + window.scrollY - offset;
+  // A seção ocupa a tela inteira e o menu some ao rolar para baixo.
+  const desiredTop = () => target.getBoundingClientRect().top + window.scrollY;
 
   let wanted = desiredTop();
   scrollToY(wanted);
