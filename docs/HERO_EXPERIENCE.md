@@ -16,8 +16,9 @@ pipeline antigo de scrub/one-shot; o hero atual usa loop ambiente).
 
 ## Fluxo da abertura
 
-1. **Entrada:** o hero mostra só **▶ Iniciar** e **Sem som**. O clique é o gesto
-   que destrava o `AudioContext` **antes** de a digitação montar. Assim o som
+1. **Entrada:** o hero mostra nome, função, **Ver projetos** (ação principal),
+   **▶ Ver abertura** e **Sem som**. Ninguém precisa assistir à abertura para
+   saber de quem é o site. O clique em "Ver abertura" é o gesto que destrava o `AudioContext` **antes** de a digitação montar. Assim o som
    começa junto com a primeira tecla, sem entrar no meio.
 2. **Cenas:** 4 cenas digitadas com ritmo humano, com pausa/saída entre elas.
    Cada troca toca um whoosh.
@@ -37,11 +38,11 @@ pipeline antigo de scrub/one-shot; o hero atual usa loop ambiente).
 ## Áudio — regras que não podem quebrar
 
 - **Opt-in:** começa desligado em toda visita; não restaura preferência do
-  `localStorage`. **Iniciar** liga música + digitação juntos; **Sem som** fica
+  `localStorage`. **Ver abertura** liga música + digitação juntos; **Sem som** fica
   mudo; o botão de som controla depois.
 - O navegador **exige gesto**. Não iniciar o áudio em qualquer gesto (isso
-  desincroniza a digitação): o início é o clique em Iniciar ou no botão de som.
-- O arquivo do tema é **pré-carregado** no mount e no hover/foco do Iniciar,
+  desincroniza a digitação): o início é o clique em Ver abertura ou no botão de som.
+- O arquivo do tema é **pré-carregado** no mount e no hover/foco do Ver abertura,
   sem tocar nada; assim a música entra junto com a digitação no clique.
 - **Sair do hero** (o case começa a cobrir a cena) ou clicar em **Ver projetos**
   desliga o áudio de vez (`setEnabled(false)`), não apenas pausa. Voltar ao
@@ -50,7 +51,7 @@ pipeline antigo de scrub/one-shot; o hero atual usa loop ambiente).
   (`isActive`), não apenas pela preferência. `subscribeActive` mantém esse
   estado em dia.
 - **Tick por caractere** (digitação) + whooshes sintetizados:
-  `startCue` (Iniciar), `sceneIn` (troca de cena), `land` (assinatura) e
+  `startCue` (Ver abertura), `sceneIn` (troca de cena), `land` (assinatura) e
   `pop` (texto de apoio/botões entrando).
 - **Sem som de glitch** — o MP3 e a síntese foram removidos. O glitch é só
   visual.

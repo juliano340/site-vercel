@@ -25,5 +25,5 @@ Segunda seção da home (`#featured-project`), em
 ## Som
 
 O tema do hero (`src/lib/typingSound.js`) nasce desligado e só começa depois do
-gesto "Iniciar". Clicar em "Ver projetos" ou sair do hero desliga o áudio de vez
+gesto "Ver abertura". Clicar em "Ver projetos" ou sair do hero desliga o áudio de vez
 (observer em `HeroSectionView.js`). A seção do Finly não tem som.

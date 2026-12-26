@@ -18,6 +18,8 @@ const SCENES = [
   { kicker: 'Análise de negócios e sistemas', word: 'Eu conecto.' },
 ];
 
+const ROLE = 'Análise de sistemas, desenvolvimento e qualidade de software';
+
 // Âncora real da home: o botão principal leva ao Projeto em destaque (01).
 const PROJECTS_ID = 'featured-project';
 const PROJECTS_HREF = `#${PROJECTS_ID}`;
@@ -342,31 +344,48 @@ const HeroSectionView = () => {
             altura desde o início, então a cena não "pula" ao terminar. */}
         <div className={`grid w-full items-end lg:max-w-xl${glitching && glitchReady ? ' hk-glitching' : ''}`}>
 
-          {/* Entrada: um play. O clique inicia a abertura e destrava o
+          {/* Entrada: quem é, o que faz e o caminho para os projetos já
+              visíveis. A abertura é opcional; o clique nela destrava o
               áudio antes da digitação, para o som já começar junto. */}
           {!started ? (
-            <div className="hk-gate-in col-start-1 row-start-1 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={startWithSound}
-                onPointerEnter={() => typingSound.preloadTheme?.()}
-                onFocus={() => typingSound.preloadTheme?.()}
-                className="hk-start-btn mono-focus-ring mono-button-primary inline-flex min-h-12 items-center gap-2 px-6"
-                aria-label="Iniciar a abertura com som"
+            <div className="hk-gate-in col-start-1 row-start-1">
+              {/* O nome já é lido no h1, que fica sempre no DOM. */}
+              <p
+                aria-hidden="true"
+                className="ds-display [--hero-title-size:clamp(1.9rem,9vw,3rem)] lg:[--hero-title-size:clamp(2.6rem,5vw,4.4rem)]"
+                style={{ fontSize: 'var(--hero-title-size)', lineHeight: 1.04, letterSpacing: '-0.025em' }}
               >
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-                Iniciar
-              </button>
-              <button
-                type="button"
-                onClick={startSilent}
-                className="mono-focus-ring inline-flex min-h-12 items-center px-3 text-sm font-bold uppercase tracking-[0.08em] text-muted transition-colors duration-200 hover:text-primary"
-                aria-label="Iniciar a abertura sem som"
-              >
-                Sem som
-              </button>
+                Juliano Pereira
+              </p>
+              <p className="ds-body-lg mt-4 max-w-md text-primary/80 lg:text-lg">{ROLE}</p>
+
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:mt-8">
+                <a href={PROJECTS_HREF} onClick={handleProjectsClick} className={`${HOME_BUTTON} group justify-center`}>
+                  Ver projetos
+                  <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+                </a>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={startWithSound}
+                    onPointerEnter={() => typingSound.preloadTheme?.()}
+                    onFocus={() => typingSound.preloadTheme?.()}
+                    className="hk-start-btn mono-focus-ring mono-button-secondary inline-flex min-h-12 flex-1 items-center justify-center gap-2 px-6 sm:flex-none"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                    Ver abertura<span className="sr-only"> com som</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={startSilent}
+                    className="mono-focus-ring inline-flex min-h-12 items-center px-3 text-sm font-bold uppercase tracking-[0.08em] text-muted transition-colors duration-200 hover:text-primary"
+                  >
+                    <span className="sr-only">Ver abertura </span>Sem som
+                  </button>
+                </div>
+              </div>
             </div>
           ) : !done && scene && (
             <div
@@ -430,7 +449,7 @@ const HeroSectionView = () => {
             <Grow open={finalPhase >= 2}>
               {finalPhase >= 2 && (
                 <p className="hk-sub ds-body-lg mt-4 max-w-md text-primary/80 lg:mt-6">
-                  Juliano Pereira · Análise de sistemas, desenvolvimento e qualidade de software
+                  Juliano Pereira · {ROLE}
                 </p>
               )}
             </Grow>

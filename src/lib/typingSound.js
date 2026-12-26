@@ -3,7 +3,7 @@
 // estalo agudo muito curto (o contato da tecla) e um corpo grave que
 // decai rápido (a caixa do teclado). Cada tecla varia um pouco de tom e
 // de intensidade, para não soar como metralhadora. O áudio nasce
-// desligado: o gesto "Iniciar" liga música + digitação juntos; "Sem som"
+// desligado: o gesto "Ver abertura" liga música + digitação juntos; "Sem som"
 // mantém tudo mudo e o botão de som controla depois.
 let ctx = null;
 let master = null;
@@ -23,7 +23,7 @@ let themeDataPromise = null;
 let themeBuffer = null;
 
 // Busca o arquivo uma única vez (o hero chama no mount e no hover do
-// "Iniciar"). O buffer fica em cache; o decode é rápido no clique.
+// "Ver abertura"). O buffer fica em cache; o decode é rápido no clique.
 function loadThemeData() {
   if (!themeDataPromise) {
     themeDataPromise = (async () => {
@@ -189,7 +189,7 @@ function armUnlock() {
 
 export function hydrate() {
   // O áudio nasce desligado em toda visita. Quem liga é o gesto
-  // "Iniciar" (música + digitação juntos); "Sem som" não toca nada.
+  // "Ver abertura" (música + digitação juntos); "Sem som" não toca nada.
   enabled = false;
 
   if (!visibilityArmed && typeof document !== 'undefined') {
