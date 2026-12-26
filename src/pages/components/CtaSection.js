@@ -25,7 +25,7 @@ const CtaSection = () => {
                     border: '1px solid rgba(var(--accent-rgb), 0.2)',
                   }}
                 >
-                  05
+                  04
                 </span>
                 Próximo passo
               </p>
