@@ -55,7 +55,7 @@ const TIMELINE = [
     role: 'Operador → Analista de Suporte',
     company: 'Sicredi',
     highlight: 'Onze anos de evolução interna: automação de processos, dashboards e suporte a sistemas críticos do banco.',
-    study: { period: '2019', name: 'MBA Gestão Empresarial e Marketing', place: 'Uninter' },
+    study: { period: '2019', name: 'MBA Gestão Empresarial e Marketing Digital', place: 'Uninter' },
   },
   {
     period: 'Jan 2006 — Fev 2009',
