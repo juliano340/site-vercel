@@ -131,7 +131,7 @@ const Footer = () => {
         {/* Back to Top Button */}
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className={`mono-focus-ring group fixed bottom-8 right-8 inline-flex items-center justify-center p-3 transition-all duration-300 ${showTop ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`}
+          className={`mono-focus-ring group fixed bottom-16 right-4 sm:bottom-8 sm:right-8 inline-flex items-center justify-center p-3 transition-all duration-300 ${showTop ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`}
           style={{
             background: 'var(--color-surface-alt)',
             borderRadius: 'var(--radius-full)',
