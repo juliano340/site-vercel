@@ -1,3 +1,4 @@
+import { useRouter } from 'next/router';
 import SEO from '@/pages/components/SEO';
 import Breadcrumb from '@/pages/components/Breadcrumb';
 import SmartImage from '@/pages/components/SmartImage';
@@ -70,6 +71,14 @@ const EXPERIENCES = [
 ];
 
 const Sobre = () => {
+  const router = useRouter();
+
+  // Quem abriu a página direto (link, aba nova) não tem para onde voltar.
+  const goBack = () => {
+    if (window.history.length > 1) router.back();
+    else router.push('/home');
+  };
+
   return (
     <>
       <SEO
@@ -87,7 +96,16 @@ const Sobre = () => {
 
       <main className="bg-background text-primary">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <Breadcrumb paths={[{ label: 'Home', href: '/' }, { label: 'Sobre', href: '/sobre' }]} />
+          <div className="flex flex-wrap items-center justify-between gap-x-6">
+            <button
+              type="button"
+              onClick={goBack}
+              className="mono-focus-ring mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary underline-offset-4 hover:underline"
+            >
+              <span aria-hidden="true">←</span> Voltar
+            </button>
+            <Breadcrumb paths={[{ label: 'Home', href: '/' }, { label: 'Sobre', href: '/sobre' }]} />
+          </div>
 
           <header
             className="mb-16 mt-6 overflow-hidden"

@@ -1,225 +1,121 @@
-import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
-
 import Reveal from '@/pages/components/Reveal';
 import SectionHeader from '@/pages/components/SectionHeader';
+import SmartImage from '@/pages/components/SmartImage';
+import { HOME_CONTAINER } from '@/lib/homePresentation';
 import projects, { FEATURED_PROJECT_TITLE } from '@/lib/projects';
 
-const FILTERS = [
-  { id: 'all', label: 'Todos' },
-  { id: 'fullstack', label: 'Full Stack' },
-  { id: 'mobile', label: 'Mobile' },
-];
+const TONE_BACKGROUND = {
+  indigo: 'var(--project-indigo)',
+  blue: 'var(--project-blue)',
+  green: 'var(--project-green)',
+};
 
+// Print dentro de uma moldura que sangra pela borda da faixa.
+const BrowserShot = ({ showcase }) => (
+  <div className="relative ml-6 mt-10 sm:ml-10 lg:absolute lg:inset-y-0 lg:left-0 lg:right-0 lg:m-0 lg:pt-14">
+    <div className="overflow-hidden rounded-tl-xl bg-black shadow-overlay ring-1 ring-white/15 lg:w-[58rem]">
+      <div aria-hidden="true" className="flex h-7 items-center gap-1.5 bg-[var(--color-surface-raised)] px-3">
+        <span className="h-2 w-2 rounded-full bg-white/25" />
+        <span className="h-2 w-2 rounded-full bg-white/25" />
+        <span className="h-2 w-2 rounded-full bg-white/25" />
+      </div>
+      <div className="relative aspect-[4/3] sm:aspect-[8/5]">
+        <SmartImage
+          src={showcase.image}
+          alt={showcase.alt}
+          fill
+          quality={85}
+          sizes="(max-width: 1023px) 100vw, 928px"
+          className="object-cover object-left-top"
+        />
+      </div>
+    </div>
+  </div>
+);
+
+const PhoneShot = ({ showcase }) => (
+  <div className="mt-10 flex justify-center px-6 lg:absolute lg:inset-0 lg:mt-0 lg:items-start lg:pt-14">
+    <div className="w-full max-w-[17rem] rounded-t-[2.5rem] bg-black px-2.5 pt-2.5 shadow-overlay ring-1 ring-white/15 lg:max-w-[22rem]">
+      <div className="relative aspect-[1080/1650] overflow-hidden rounded-t-[2rem]">
+        <SmartImage
+          src={showcase.image}
+          alt={showcase.alt}
+          fill
+          quality={85}
+          sizes="352px"
+          className="object-cover object-top"
+        />
+      </div>
+    </div>
+  </div>
+);
+
+// Uma faixa por projeto. No desktop elas grudam no topo e a próxima desliza
+// por cima (só CSS, sem prender a rolagem). Em telas baixas, onde a faixa não
+// caberia inteira, e no mobile, a lista rola normalmente.
 const Portfolio = () => {
-  const [filter, setFilter] = useState('all');
-  const [selectedProject, setSelectedProject] = useState(null);
-  const [modalImageIndex, setModalImageIndex] = useState(0);
-
-  // O projeto em destaque não se repete na grade — um projeto, um lugar.
-  const availableProjects = projects.filter((project) => project.title !== FEATURED_PROJECT_TITLE);
-
-  const filteredProjects = filter === 'all'
-    ? availableProjects
-    : availableProjects.filter((project) => {
-        if (Array.isArray(project.category)) {
-          return project.category.some((cat) => cat === filter);
-        }
-        return project.category === filter;
-      });
-
-  const getProjectImages = (project) => {
-    if (Array.isArray(project.imageUrls) && project.imageUrls.length > 0) {
-      return project.imageUrls;
-    }
-    return [project.imageUrl];
-  };
-
-  const openProjectModal = (project) => {
-    setSelectedProject(project);
-    setModalImageIndex(0);
-  };
-
-  const closeProjectModal = () => {
-    setSelectedProject(null);
-    setModalImageIndex(0);
-  };
-
-  useEffect(() => {
-    if (!selectedProject) return undefined;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const handleEscape = (event) => {
-      if (event.key === 'Escape') closeProjectModal();
-    };
-    window.addEventListener('keydown', handleEscape);
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', handleEscape);
-    };
-  }, [selectedProject]);
+  // O projeto em destaque não se repete aqui — um projeto, um lugar.
+  const showcased = projects.filter((project) => project.title !== FEATURED_PROJECT_TITLE);
 
   return (
-    <section
-      id="portfolio"
-      className="bg-background py-20 transition-colors duration-300"
-    >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-12 max-w-2xl">
-          <SectionHeader
-            number="02"
-            label="Portfólio"
-            title="Projetos selecionados"
-            description="Soluções entregues com tech moderna. Do brief ao deploy."
-          />
-        </div>
+    <section id="portfolio" aria-label="Projetos selecionados" className="bg-background py-20 sm:py-24">
+      <div className={HOME_CONTAINER}>
+        <SectionHeader
+          number="02"
+          label="Portfólio"
+          title="Projetos selecionados"
+          description="Produtos que levei da ideia ao deploy. Estão no ar, com o código aberto."
+        />
 
-        <nav aria-label="Filtro de projetos" className="mb-10 flex flex-wrap gap-2">
-          {FILTERS.map((cat) => (
-            <button
-              type="button"
-              key={cat.id}
-              onClick={() => setFilter(cat.id)}
-              aria-pressed={filter === cat.id}
-              className={`mono-focus-ring rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-300 ${
-                filter === cat.id
-                  ? 'bg-white text-black'
-                  : 'bg-[var(--color-surface-alt)] text-[var(--color-text)] hover:bg-[var(--color-surface-raised)]'
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </nav>
-
-        <ul className="grid gap-12 md:grid-cols-2 lg:grid-cols-3">
-          {filteredProjects.map((project, index) => {
-            const projectImages = getProjectImages(project);
-            const primaryImage = projectImages[0];
+        <ul className="space-y-6 lg:space-y-10">
+          {showcased.map((project, index) => {
+            const { showcase } = project;
+            const Shot = showcase.frame === 'phone' ? PhoneShot : BrowserShot;
 
             return (
-              <li key={project.title}>
-                <Reveal delay={(index % 3) * 0.08} className="h-full">
-                  <button
-                    type="button"
-                    onClick={() => openProjectModal(project)}
-                    className="mono-focus-ring group block h-full w-full text-left"
-                  >
-                    <div className="relative overflow-hidden bg-surface transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-overlay" style={{ aspectRatio: '16/9', borderRadius: 'var(--radius-sm)', boxShadow: '0 0 0 1px rgba(var(--accent-rgb), 0.06)' }}>
-                    <Image
-                      src={primaryImage}
-                      alt={project.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      className="object-cover transition-opacity duration-300 group-hover:opacity-90"
-                    />
+              <li
+                key={project.title}
+                className="lg:[@media(min-height:44rem)]:sticky"
+                style={{ top: `calc(5.5rem + ${index} * 1rem)` }}
+              >
+                <article
+                  className="relative overflow-hidden rounded-2xl shadow-lift ring-1 ring-white/10 lg:grid lg:min-h-[34rem] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
+                  style={{ background: TONE_BACKGROUND[showcase.tone] }}
+                >
+                  <Reveal variant="fade" className="px-6 pt-8 sm:px-10 sm:pt-10 lg:flex lg:flex-col lg:justify-center lg:p-14">
+                    <p className="text-sm font-bold text-primary">{project.title}</p>
+                    <h3 className="mt-4 text-balance text-2xl font-bold leading-tight text-primary sm:text-3xl lg:text-4xl lg:leading-[1.15]">
+                      {showcase.headline}
+                    </h3>
+                    <p className="mt-4 max-w-md text-base leading-relaxed text-white/75">{showcase.description}</p>
+                    <p className="mt-5 max-w-md text-sm leading-relaxed text-white/60">{project.tags.join(' · ')}</p>
+                    <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                      <a
+                        href={project.projectUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mono-focus-ring mono-button-primary min-h-12 px-6 py-3"
+                      >
+                        Ver projeto<span className="sr-only"> {project.title} (nova aba)</span>
+                      </a>
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mono-focus-ring inline-flex min-h-11 items-center text-sm font-bold text-primary underline-offset-4 hover:underline"
+                      >
+                        Código<span className="sr-only"> de {project.title} (nova aba)</span>
+                      </a>
+                    </div>
+                  </Reveal>
+                  <div className="relative">
+                    <Shot showcase={showcase} />
                   </div>
-
-                  <div className="mt-4">
-                    <h3 className="ds-h4 text-primary">{project.title}</h3>
-                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
-                      {project.description}
-                    </p>
-                  </div>
-                </button>
-                </Reveal>
-
-                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 pb-2 text-sm">
-                  <a
-                    href={project.projectUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Ao vivo — ${project.title} (nova aba)`}
-                    className="inline-flex min-h-6 items-center text-muted underline-offset-4 hover:text-primary hover:underline"
-                  >
-                    Ao vivo<span className="sr-only"> (nova aba)</span>
-                  </a>
-                  <a
-                    href={project.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Código — ${project.title} (nova aba)`}
-                    className="inline-flex min-h-6 items-center text-muted underline-offset-4 hover:text-primary hover:underline"
-                  >
-                    Código<span className="sr-only"> (nova aba)</span>
-                  </a>
-                </div>
+                </article>
               </li>
             );
           })}
         </ul>
-
-        {filteredProjects.length === 0 && (
-          <p className="py-20 text-center text-muted">Nenhum projeto encontrado nesta categoria.</p>
-        )}
-
-        {selectedProject && (
-          <div
-            className="fixed inset-0 z-[120] flex items-start justify-center px-4 pb-4 pt-6 backdrop-blur-sm lg:items-center lg:py-6"
-            style={{ background: 'rgba(0,0,0,0.9)' }}
-            onClick={closeProjectModal}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Detalhes de ${selectedProject.title}`}
-          >
-            <div
-              className="relative flex max-h-[calc(100dvh-2.5rem)] w-full max-w-5xl flex-col overflow-hidden bg-surface lg:max-h-[92vh]"
-              style={{ borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-lift)' }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Fica fora do bloco rolável: continua visível em qualquer ponto do conteúdo. */}
-              <button
-                type="button"
-                onClick={closeProjectModal}
-                className="mono-focus-ring absolute right-3 top-3 z-30 rounded-full px-3 py-1.5 text-sm font-semibold text-primary backdrop-blur transition-colors duration-200 hover:bg-black/80"
-                style={{ background: 'rgba(18,18,18,0.72)' }}
-                aria-label="Fechar"
-              >
-                Fechar
-              </button>
-
-              <div className="min-h-0 flex-1 overflow-y-auto">
-                <div className="grid grid-cols-1 lg:grid-cols-5">
-                  <div className="relative h-72 lg:col-span-3 lg:h-auto lg:min-h-[480px] bg-background-deep">
-                    <Image
-                      src={getProjectImages(selectedProject)[modalImageIndex] || getProjectImages(selectedProject)[0]}
-                      alt={selectedProject.title}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 60vw"
-                      priority
-                      unoptimized
-                      className="object-contain p-4"
-                    />
-                  </div>
-
-                  <div className="flex flex-col p-6 lg:col-span-2 lg:p-8">
-                    <p className="ds-label mb-2">Projeto</p>
-                    <h3 className="ds-h3 text-primary">{selectedProject.title}</h3>
-
-                    <div className="mt-5">
-                      <p className="ds-label mb-2">Resumo</p>
-                      <p className="text-sm leading-relaxed text-muted">{selectedProject.description}</p>
-                    </div>
-
-                    <div className="mt-6">
-                      <p className="ds-label mb-2">Tecnologias</p>
-                      <p className="text-sm leading-relaxed text-muted">{selectedProject.tags.join(' · ')}</p>
-                    </div>
-
-                    <div className="mt-auto grid gap-3 border-t border-subtle pt-5">
-                      <a href={selectedProject.projectUrl} target="_blank" rel="noopener noreferrer" className="mono-focus-ring mono-button-primary min-h-11">
-                        Abrir projeto<span className="sr-only"> (nova aba)</span>
-                      </a>
-                      <a href={selectedProject.repoUrl} target="_blank" rel="noopener noreferrer" className="mono-focus-ring mono-button-secondary min-h-11">
-                        Ver código<span className="sr-only"> (nova aba)</span>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );

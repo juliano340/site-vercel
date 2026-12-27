@@ -52,6 +52,11 @@
 
     --color-border:     var(--primitive-ink-600);
 
+    /* Fundo das faixas de projeto (home) — tom da marca de cada produto */
+    --project-indigo:   #251a63;
+    --project-blue:     #0b2a45;
+    --project-green:    #06290d;
+
     /* Accent */
     --color-accent:     var(--primitive-green-500);
     --accent-rgb:       30, 215, 96;
@@ -669,6 +674,14 @@ body {
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 0.875rem;
         line-height: 1.6;
+    }
+
+/* Encerramento da página: exceção à escala compacta. */
+.ds-closing {
+        font-weight: 700;
+        font-size: clamp(2.125rem, 6.4vw, 5.5rem);
+        line-height: 1.05;
+        letter-spacing: -0.035em;
     }
 
 /* ═══════════════════════════════════════════════════

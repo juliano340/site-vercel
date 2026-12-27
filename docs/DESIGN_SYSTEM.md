@@ -26,6 +26,8 @@ There is no `html.light` and no theme toggle — do not reintroduce either.
   focus rings, progress. Never decorative text or backgrounds.
 - Semantic states: `--color-negative` `#f3727f`, `--color-warning` `#ffa42b`,
   `--color-announcement` `#539df5`.
+- `--project-*`: background of each project band on the home, matching that product's
+  own brand. Not for any other surface.
 - Cards have no borders — elevation via background shade and heavy shadows
   (`--shadow-lift` 0.5 / `--shadow-overlay` 0.3). Inputs use `--shadow-inset-input`.
 
@@ -37,6 +39,8 @@ the free Circular substitute). Hierarchy is weight, not size: 700 vs 400.
 `ds-display`, `ds-h1`, `ds-h2` (24px/700), `ds-h3` (18px/600), `ds-h4` (16px/700),
 `ds-body-lg`, `ds-body` (16px), `ds-body-sm` (14px), `ds-caption` (12px),
 `ds-label` (12px/700/uppercase/0.07em/**muted**, not green), `ds-code`.
+
+One exception, only for the page closing: `ds-closing` (home CTA phrase).
 
 ## Buttons & geometry
 

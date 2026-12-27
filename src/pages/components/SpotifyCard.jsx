@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { SPOTIFY_EMBED_URL, SPOTIFY_PLAYLIST_NAME, SPOTIFY_PLAYLIST_URL } from '@/lib/spotifyPlaylist';
 
-// Card "Trilha sonora" do rodapé.
+// Faixa "Trilha sonora" do rodapé.
 //
 // O iframe do Spotify não é renderizado no primeiro load: até o visitante
 // clicar, nada de terceiro (cookies, JS, ~1 MB de player) é baixado. É o mesmo
@@ -19,75 +19,51 @@ const SpotifyCard = () => {
   if (!SPOTIFY_EMBED_URL) return null;
 
   return (
-    <section aria-labelledby="spotify-title" className="mb-10">
-      <div
-        className="grid gap-6 p-6 sm:grid-cols-[1fr_minmax(0,22rem)] sm:items-center"
-        style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-md)' }}
-      >
-        <div>
-          <p
-            className="mb-3 flex items-center gap-2 font-mono text-[0.65rem] uppercase tracking-[0.16em]"
-            style={{ color: 'var(--color-muted)' }}
-          >
-            <SpotifyGlyph className="h-3.5 w-3.5 text-accent" />
-            Trilha sonora
-          </p>
-          <h3
-            id="spotify-title"
-            className="text-lg font-bold tracking-[-0.01em]"
-            style={{ color: 'var(--color-text)' }}
-          >
-            {SPOTIFY_PLAYLIST_NAME}
-          </h3>
-          <p className="mt-2 max-w-md text-sm leading-relaxed" style={{ color: 'var(--color-muted)' }}>
-            A playlist que roda enquanto eu escrevo código. O player só carrega quando você pede — nada do Spotify
-            é baixado antes disso.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center gap-5">
-            {!loaded && (
-              <button type="button" onClick={() => setLoaded(true)} className="mono-button-primary text-xs">
-                Ouvir aqui
-              </button>
-            )}
-            <a
-              href={SPOTIFY_PLAYLIST_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mono-focus-ring inline-flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.16em] transition-colors duration-300 hover:text-primary"
-              style={{ color: 'var(--color-muted)' }}
-            >
-              Abrir no Spotify
-              <span aria-hidden="true">↗</span>
-            </a>
+    <section aria-labelledby="spotify-title" className="border-t border-[var(--color-border)] py-5">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div className="flex w-full min-w-0 items-center gap-4 sm:mr-auto sm:w-auto">
+          <SpotifyGlyph className="h-7 w-7 shrink-0 text-accent" />
+          <div className="min-w-0">
+            <p className="text-xs text-muted">Trilha sonora</p>
+            <h3 id="spotify-title" className="text-sm font-bold text-primary">
+              {SPOTIFY_PLAYLIST_NAME}
+            </h3>
           </div>
         </div>
-
-        <div style={{ borderRadius: 'var(--radius-sm)', overflow: 'hidden', background: 'var(--color-surface-alt)' }}>
-          {loaded ? (
-            <iframe
-              src={SPOTIFY_EMBED_URL}
-              title={`Playlist ${SPOTIFY_PLAYLIST_NAME} no Spotify`}
-              width="100%"
-              height="152"
-              loading="lazy"
-              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-              referrerPolicy="strict-origin-when-cross-origin"
-              style={{ border: 0, display: 'block', borderRadius: 'inherit' }}
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setLoaded(true)}
-              className="mono-focus-ring group flex h-[152px] w-full flex-col items-center justify-center gap-2 transition-colors duration-300"
-              style={{ color: 'var(--color-muted)' }}
-            >
-              <SpotifyGlyph className="h-7 w-7 transition-transform duration-300 group-hover:scale-110" />
-              <span className="font-mono text-[0.65rem] uppercase tracking-[0.16em]">Carregar player</span>
-              <span className="text-[0.65rem]">O iframe do Spotify entra só agora</span>
-            </button>
-          )}
-        </div>
+        {!loaded && (
+          <button
+            type="button"
+            onClick={() => setLoaded(true)}
+            className="mono-focus-ring ml-11 inline-flex min-h-11 items-center text-sm font-bold text-primary underline-offset-4 hover:underline sm:ml-0"
+          >
+            Ouvir aqui
+          </button>
+        )}
+        <a
+          href={SPOTIFY_PLAYLIST_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`mono-focus-ring inline-flex min-h-11 items-center gap-2 text-sm text-muted transition-colors duration-300 hover:text-primary ${loaded ? 'ml-11 sm:ml-0' : ''}`}
+        >
+          Abrir no Spotify
+          <span aria-hidden="true">↗</span>
+        </a>
       </div>
+
+      {loaded && (
+        <div className="mt-4 overflow-hidden bg-[var(--color-surface-alt)]" style={{ borderRadius: 'var(--radius-sm)' }}>
+          <iframe
+            src={SPOTIFY_EMBED_URL}
+            title={`Playlist ${SPOTIFY_PLAYLIST_NAME} no Spotify`}
+            width="100%"
+            height="152"
+            loading="lazy"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            referrerPolicy="strict-origin-when-cross-origin"
+            style={{ border: 0, display: 'block', borderRadius: 'inherit' }}
+          />
+        </div>
+      )}
     </section>
   );
 };

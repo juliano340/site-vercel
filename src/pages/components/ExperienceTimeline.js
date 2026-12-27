@@ -6,7 +6,8 @@ import SectionHeader from '@/pages/components/SectionHeader';
 import { HOME_CONTAINER } from '@/lib/homePresentation';
 
 // Versão resumida da trajetória (detalhes completos em /sobre). Carreira e
-// estudo dividem a mesma linha: `study` fica no trabalho da mesma época.
+// estudo dividem a mesma linha: `studies` fica no trabalho da mesma época.
+// No mobile os estudos saem da linha e viram um bloco próprio.
 // `minor` = só aparece no "Ver mais".
 const TIMELINE = [
   {
@@ -15,7 +16,7 @@ const TIMELINE = [
     company: 'Webcontinental',
     highlight: 'Sustentação de sistemas e monitoramento de integrações: fluxos de pedidos de venda entre plataformas e integradores, tratamento de falhas e análise de incidentes para continuidade dos serviços de TI.',
     current: true,
-    study: { period: '2026 — Atual', name: 'Eng. de Qualidade e Teste de Software', place: 'PUC Minas' },
+    studies: [{ year: '2026', ongoing: true, name: 'Eng. de Qualidade e Teste de Software', place: 'PUC Minas' }],
   },
   {
     period: 'Jun 2026 — Nov 2026',
@@ -28,7 +29,7 @@ const TIMELINE = [
     role: 'Analista de Suporte',
     company: 'LWSA · Bling ERP',
     highlight: 'Integrações com marketplaces e APIs REST.',
-    study: { period: '2025', name: 'Sistemas para Internet', place: 'Unisinos' },
+    studies: [{ year: '2025', name: 'Sistemas para Internet', place: 'Unisinos' }],
   },
   {
     period: 'Dez 2022 — Jun 2025',
@@ -55,7 +56,10 @@ const TIMELINE = [
     role: 'Operador → Analista de Suporte',
     company: 'Sicredi',
     highlight: 'Onze anos de evolução interna: automação de processos, dashboards e suporte a sistemas críticos do banco.',
-    study: { period: '2019', name: 'MBA Gestão Comercial e Marketing Digital', place: 'Uninter' },
+    studies: [
+      { year: '2019', name: 'MBA Gestão Comercial e Marketing Digital', place: 'Uninter' },
+      { year: '2018', name: 'Tecnólogo em Marketing', place: 'Uninter' },
+    ],
   },
   {
     period: 'Jan 2006 — Fev 2009',
@@ -65,6 +69,9 @@ const TIMELINE = [
     minor: true,
   },
 ];
+
+const STUDIES = TIMELINE.flatMap((job) => job.studies || []);
+const jobKey = (job) => `${job.company}-${job.period}`;
 
 // Momento editorial: galeria deslizável com a foto de capa e as demais
 // passando ao lado (swipe no mobile, chevrons no desktop).
@@ -92,8 +99,10 @@ const GALLERY = [
   },
 ];
 
-// Mobile: linha à esquerda e tudo em uma coluna. Desktop: trabalho | linha | estudo.
-const ROW_GRID = 'grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-4 lg:grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,1fr)] lg:gap-x-8';
+// Desktop: trabalho | linha | estudo.
+const ROW_GRID = 'grid grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,1fr)] gap-x-8';
+// Altura da tela em que a ponta verde da linha acompanha a rolagem.
+const LINE_ANCHOR = 0.6;
 
 const Chevron = ({ direction }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
@@ -294,13 +303,190 @@ const WorkspacePortrait = () => {
   );
 };
 
+// Desktop: a linha central se desenha em verde conforme a rolagem.
+const DesktopTimeline = ({ jobs }) => {
+  const listRef = useRef(null);
+  const fillRef = useRef(null);
+
+  useEffect(() => {
+    const list = listRef.current;
+    const fill = fillRef.current;
+    if (!list || !fill) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const rect = list.getBoundingClientRect();
+      if (!rect.height) return;
+      const progress = (window.innerHeight * LINE_ANCHOR - rect.top) / rect.height;
+      fill.style.transform = `scaleY(${Math.min(1, Math.max(0, progress))})`;
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(measure);
+    };
+
+    // Cobre também o "Ver mais", que muda a altura da lista.
+    const observer = new ResizeObserver(schedule);
+    observer.observe(list);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return (
+    <div className="hidden lg:block">
+      <div aria-hidden="true" className={`${ROW_GRID} mb-6`}>
+        <p className="ds-label">Trabalho</p>
+        <p className="ds-label col-start-3">Formação</p>
+      </div>
+
+      <ol ref={listRef} aria-label="Experiência profissional e formação" className="relative">
+        <li aria-hidden="true" role="presentation" className="absolute bottom-10 left-1/2 top-2 w-px -translate-x-1/2 bg-[var(--color-border)]">
+          <span ref={fillRef} className="block h-full w-full origin-top bg-[var(--color-accent)]" style={{ transform: 'scaleY(0)' }} />
+        </li>
+        {jobs.map((job) => (
+          <li key={jobKey(job)} className={`${ROW_GRID} relative`}>
+            <span
+              aria-hidden="true"
+              className="col-start-2 row-start-1 mt-1 h-3.5 w-3.5 justify-self-center rounded-full"
+              style={{
+                background: job.current ? 'var(--color-accent)' : 'var(--color-surface-raised)',
+                boxShadow: job.current
+                  ? '0 0 0 4px rgba(var(--accent-rgb), 0.15), 0 0 12px rgba(var(--accent-rgb), 0.5)'
+                  : '0 0 0 3px var(--color-background-deep)',
+              }}
+            />
+
+            <Reveal className="col-start-1 row-start-1 pb-10">
+              <p className="text-xs font-bold uppercase tracking-[0.07em] text-muted">{job.period}</p>
+              <h3 className="mt-1 text-lg font-semibold text-primary">{job.role}</h3>
+              <p className="text-sm" style={{ color: job.current ? 'var(--color-accent)' : 'var(--color-muted)' }}>
+                {job.company}
+              </p>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">{job.highlight}</p>
+            </Reveal>
+
+            {job.studies && (
+              <Reveal className="relative col-start-3 row-start-1 pb-10">
+                {/* Um traço liga o curso ao trabalho da mesma época. */}
+                <span
+                  aria-hidden="true"
+                  className="absolute -left-7 top-[0.65rem] h-px w-5 bg-[var(--color-accent)] opacity-50"
+                />
+                {job.studies.map((study) => (
+                  <div key={study.name} className="mb-6 last:mb-0">
+                    <p className="text-xs font-bold uppercase tracking-[0.07em] text-muted">
+                      <span className="sr-only">Formação · </span>
+                      {study.ongoing ? `${study.year} — Atual` : study.year}
+                    </p>
+                    <h3 className="mt-1 text-lg font-semibold text-primary">{study.name}</h3>
+                    <p className="text-sm text-muted">{study.place}</p>
+                  </div>
+                ))}
+              </Reveal>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+};
+
+// Mobile: cargo, empresa e período; o toque abre os detalhes.
+const MobileJobs = ({ jobs }) => {
+  const [openKey, setOpenKey] = useState(jobKey(TIMELINE[0]));
+
+  return (
+    <ol aria-label="Experiência profissional" className="border-t border-[var(--color-border)] lg:hidden">
+      {jobs.map((job, index) => {
+        const key = jobKey(job);
+        const isOpen = openKey === key;
+        const panelId = `percurso-detalhe-${index}`;
+
+        return (
+          <li key={key} className="border-b border-[var(--color-border)]">
+            <h3>
+              <button
+                type="button"
+                onClick={() => setOpenKey(isOpen ? null : key)}
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                className="mono-focus-ring flex w-full items-center justify-between gap-4 py-4 text-left"
+              >
+                <span className="min-w-0">
+                  <span className="block text-base font-semibold leading-snug text-primary">{job.role}</span>
+                  <span className="mt-1 block text-sm font-normal" style={{ color: job.current ? 'var(--color-accent)' : 'var(--color-text)' }}>
+                    {job.company}
+                  </span>
+                  <span className="mt-0.5 block text-xs font-normal text-muted">{job.period}</span>
+                </span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                  className={`h-5 w-5 shrink-0 text-muted transition-transform duration-300 ${isOpen ? 'rotate-45' : ''}`}
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </button>
+            </h3>
+            <div
+              id={panelId}
+              className={`grid transition-all duration-300 ease-out ${isOpen ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0'}`}
+            >
+              <div className="overflow-hidden">
+                <p className="pb-5 pr-9 text-sm leading-relaxed text-muted">{job.highlight}</p>
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+};
+
+const MobileStudies = () => (
+  <div className="mt-14 lg:hidden">
+    <h3 id="formacao-title" className="ds-h3 mb-5 text-primary">Formação</h3>
+    <ol
+      aria-labelledby="formacao-title"
+      className="divide-y divide-[var(--color-border)] bg-surface px-5"
+      style={{ borderRadius: 'var(--radius-md)' }}
+    >
+      {STUDIES.map((study) => (
+        <li key={study.name} className="grid grid-cols-[4rem_minmax(0,1fr)] items-baseline gap-x-4 py-5">
+          <p className="text-2xl font-bold tabular-nums tracking-tight" style={{ color: study.ongoing ? 'var(--color-accent)' : 'var(--color-text)' }}>
+            {study.year}
+          </p>
+          <div>
+            <h4 className="text-base font-semibold leading-snug text-primary">{study.name}</h4>
+            <p className="mt-1 text-sm text-muted">
+              {study.place}
+              {study.ongoing && <span className="text-[var(--color-accent)]"> · Em curso</span>}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+);
+
 const ExperienceTimeline = () => {
   const [showAll, setShowAll] = useState(false);
   const visibleJobs = showAll ? TIMELINE : TIMELINE.filter((job) => !job.minor);
   const hiddenJobs = TIMELINE.filter((job) => job.minor).length;
 
   return (
-    <section id="percurso" aria-labelledby="percurso-title" className="scroll-mt-24 py-20 text-primary sm:py-24" style={{ background: 'var(--color-background-deep)' }}>
+    <section id="percurso" aria-label="Experiência e formação" className="scroll-mt-24 py-20 text-primary sm:py-24" style={{ background: 'var(--color-background-deep)' }}>
       <div className={HOME_CONTAINER}>
         <SectionHeader
           number="03"
@@ -309,71 +495,17 @@ const ExperienceTimeline = () => {
           description="Quase 20 anos entre suporte, QA e desenvolvimento — uma trajetória de evolução constante."
         />
 
-        <div aria-hidden="true" className={`${ROW_GRID} mb-6 hidden lg:grid`}>
-          <p className="ds-label">Trabalho</p>
-          <p className="ds-label lg:col-start-3">Formação</p>
+        <div id="percurso-lista">
+          <DesktopTimeline jobs={visibleJobs} />
+          <MobileJobs jobs={visibleJobs} />
         </div>
 
-        <ol id="percurso-title" aria-label="Experiência profissional e formação">
-          {visibleJobs.map((job) => (
-            <li key={`${job.company}-${job.period}`} className={`${ROW_GRID} group/row`}>
-              {/* Trecho da linha: ocupa a altura do item, sem emenda. */}
-              <span
-                aria-hidden="true"
-                className="col-start-1 row-span-2 row-start-1 mt-2 w-px justify-self-center bg-[var(--color-border)] group-last/row:mb-10 lg:col-start-2 lg:row-end-2"
-              />
-              <span
-                aria-hidden="true"
-                className="col-start-1 row-start-1 mt-1 h-3.5 w-3.5 justify-self-center rounded-full lg:col-start-2"
-                style={{
-                  background: job.current ? 'var(--color-accent)' : 'var(--color-surface-raised)',
-                  boxShadow: job.current
-                    ? '0 0 0 4px rgba(var(--accent-rgb), 0.15), 0 0 12px rgba(var(--accent-rgb), 0.5)'
-                    : '0 0 0 3px var(--color-background-deep)',
-                }}
-              />
-
-              <Reveal className="col-start-2 row-start-1 pb-10 lg:col-start-1">
-                <p className="text-xs font-bold uppercase tracking-[0.07em] text-muted">{job.period}</p>
-                <h3 className="mt-1 text-lg font-semibold text-primary">{job.role}</h3>
-                <p className="text-sm" style={{ color: job.current ? 'var(--color-accent)' : 'var(--color-muted)' }}>
-                  {job.company}
-                </p>
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">{job.highlight}</p>
-              </Reveal>
-
-              {job.study && (
-                <>
-                  {/* Estudo: marcador vazado. No desktop, um traço liga o
-                      curso ao trabalho da mesma época. */}
-                  <span
-                    aria-hidden="true"
-                    className="col-start-1 row-start-2 mt-1 h-3.5 w-3.5 justify-self-center rounded-full border-2 border-[var(--color-accent)] bg-[var(--color-background-deep)] lg:hidden"
-                  />
-                  <Reveal className="relative col-start-2 row-start-2 pb-10 lg:col-start-3 lg:row-start-1">
-                    <span
-                      aria-hidden="true"
-                      className="absolute -left-7 top-[0.65rem] hidden h-px w-5 bg-[var(--color-accent)] opacity-50 lg:block"
-                    />
-                    <p className="text-xs font-bold uppercase tracking-[0.07em] text-muted">
-                      <span className="text-[var(--color-accent)] lg:sr-only">Formação · </span>
-                      {job.study.period}
-                    </p>
-                    <h3 className="mt-1 text-lg font-semibold text-primary">{job.study.name}</h3>
-                    <p className="text-sm text-muted">{job.study.place}</p>
-                  </Reveal>
-                </>
-              )}
-            </li>
-          ))}
-        </ol>
-
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-1 pl-10 lg:pl-0">
+        <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-1 lg:mt-0">
           <button
             type="button"
             onClick={() => setShowAll((prev) => !prev)}
             aria-expanded={showAll}
-            aria-controls="percurso-title"
+            aria-controls="percurso-lista"
             className="mono-focus-ring inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary hover:underline underline-offset-4"
           >
             {showAll ? 'Ver menos experiências' : `Ver mais ${hiddenJobs} experiências`}
@@ -388,6 +520,8 @@ const ExperienceTimeline = () => {
             Trajetória completa →
           </Link>
         </div>
+
+        <MobileStudies />
 
         <WorkspacePortrait />
       </div>
