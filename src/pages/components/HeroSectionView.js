@@ -38,7 +38,6 @@ const scrollToSection = (event, id) => {
 
   let wanted = desiredTop();
   scrollToY(wanted);
-  if (window.history?.replaceState) window.history.replaceState(null, '', `#${id}`);
 
   // Se a pessoa assumir o controle (roda, toque ou teclado), as
   // correções param de reposicionar a tela.
