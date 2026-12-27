@@ -2,6 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 
+// Tempo sem rolagem para considerar que a página parou.
+const SCROLL_IDLE_MS = 150;
+
 export default function Menu() {
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
@@ -95,8 +98,42 @@ export default function Menu() {
         const syncHash = () => setCurrentHash(window.location.hash || '');
         syncHash();
         window.addEventListener('hashchange', syncHash);
-        return () => window.removeEventListener('hashchange', syncHash);
-    }, [router.asPath]);
+        router.events.on('hashChangeComplete', syncHash);
+        return () => {
+            window.removeEventListener('hashchange', syncHash);
+            router.events.off('hashChangeComplete', syncHash);
+        };
+    }, [router.asPath, router.events]);
+
+    // Na home, tira a âncora da URL quando a rolagem para fora da seção, para
+    // o recarregar não voltar a ela. replaceState (e não router.replace) evita
+    // disparar o hashChangeStart, que reabriria o cabeçalho.
+    useEffect(() => {
+        if (router.pathname !== '/home') return undefined;
+        let timer;
+
+        const clearStaleHash = () => {
+            const section = document.getElementById(window.location.hash.slice(1));
+            if (!section) return;
+            const { top, bottom } = section.getBoundingClientRect();
+            const middle = window.innerHeight / 2;
+            if (top <= middle && bottom >= middle) return;
+
+            const url = window.location.pathname + window.location.search;
+            window.history.replaceState({ ...window.history.state, url, as: url }, '', url);
+            setCurrentHash('');
+        };
+        const handleScroll = () => {
+            clearTimeout(timer);
+            timer = setTimeout(clearStaleHash, SCROLL_IDLE_MS);
+        };
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        return () => {
+            window.removeEventListener('scroll', handleScroll);
+            clearTimeout(timer);
+        };
+    }, [router.pathname]);
 
     const navItems = [
         { name: 'HOME', href: '/home', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
