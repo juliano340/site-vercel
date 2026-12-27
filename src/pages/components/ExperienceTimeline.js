@@ -78,15 +78,16 @@ const ROW_GRID = 'grid grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,1fr)] gap-x-8';
 // Altura da tela em que a ponta verde da linha acompanha a rolagem.
 const LINE_ANCHOR = 0.6;
 
-// Abertura da seção. No desktop o título fica sobre o piso vazio da foto, que
-// se dissolve no fundo; no celular ele fica acima, sem cobrir o rosto.
+// Abertura da seção. No desktop a foto aparece inteira, com o título sobre o
+// piso vazio, acima do notebook, do caderno e do café; no celular ele fica
+// acima da foto, sem cobrir o rosto.
 const PercursoOpening = () => (
-  <div className="relative mb-12 lg:mb-10 lg:flex lg:h-[27rem] lg:items-center lg:px-12">
+  <div className="relative mb-12 lg:mb-10 lg:aspect-[1376/768] lg:px-12 lg:pt-14 xl:pt-20">
     <SectionHeader
       number="03"
       label="Percurso"
       title={<span className="lg:text-4xl lg:leading-[1.1] xl:text-5xl">Do primeiro chamado<br />ao deploy.</span>}
-      description="Quase 20 anos entre suporte, QA e desenvolvimento."
+      description={<span className="lg:max-xl:block lg:max-xl:max-w-xs">Quase 20 anos entre suporte, QA e desenvolvimento.</span>}
       className="relative z-10 max-lg:mb-8 lg:mb-0"
     />
     <Reveal
@@ -99,14 +100,14 @@ const PercursoOpening = () => (
         fill
         sizes="(max-width: 1280px) 100vw, 1216px"
         quality={85}
-        className="object-cover [object-position:62%_50%] lg:[object-position:50%_10%]"
+        className="object-cover [object-position:62%_50%] lg:[mask-image:linear-gradient(to_right,transparent_1%,black_6%)]"
       />
       <div
         aria-hidden="true"
         className="absolute -inset-px hidden lg:block"
         style={{
           background:
-            'linear-gradient(to top, var(--color-background-deep) 0%, transparent 38%), linear-gradient(to right, var(--color-background-deep) 0%, rgba(10,10,10,0.86) 30%, transparent 64%)',
+            'linear-gradient(to top, var(--color-background-deep) 0%, rgba(10,10,10,0.5) 9%, rgba(10,10,10,0.15) 18%, transparent 28%), linear-gradient(to right, var(--color-background-deep) 0%, transparent 22%), radial-gradient(ellipse 72% 78% at 12% 12%, rgba(10,10,10,0.94) 0%, rgba(10,10,10,0.86) 45%, transparent 100%), linear-gradient(rgba(10,10,10,0.18), rgba(10,10,10,0.18))',
         }}
       />
     </Reveal>
