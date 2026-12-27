@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import SmartImage from '@/pages/components/SmartImage';
 import Reveal from '@/pages/components/Reveal';
 import SectionHeader from '@/pages/components/SectionHeader';
@@ -73,235 +73,45 @@ const TIMELINE = [
 const STUDIES = TIMELINE.flatMap((job) => job.studies || []);
 const jobKey = (job) => `${job.company}-${job.period}`;
 
-// Momento editorial: galeria deslizável com a foto de capa e as demais
-// passando ao lado (swipe no mobile, chevrons no desktop).
-// Scrim e legenda ficam fixos — a foto desliza por baixo.
-const GALLERY = [
-  {
-    src: '/images/workspace-topdown.jpg',
-    alt: 'Juliano visto de cima, sentado numa poltrona de couro com notebook, caderno e café num estúdio amplo e claro',
-    position: '[object-position:55%_50%] sm:[object-position:66%_46%] lg:[object-position:66%_34%]',
-  },
-  {
-    src: '/images/40b7ebcb-5ac8-47df-9f4f-228afe7d698c.png',
-    alt: 'Retrato profissional de Juliano de camisa verde, sorrindo para a câmera num escritório claro',
-    position: '[object-position:50%_40%] sm:[object-position:50%_42%] lg:[object-position:50%_34%]',
-  },
-  {
-    src: '/images/ens-2.jpg',
-    alt: 'Juliano trabalhando com o notebook no colo, num salão industrial com janelas grandes',
-    position: '[object-position:54%_70%] sm:[object-position:56%_72%] lg:[object-position:56%_62%]',
-  },
-  {
-    src: '/images/ens-1.png',
-    alt: 'Juliano sorrindo enquanto trabalha no notebook, escritório claro',
-    position: '[object-position:60%_42%] sm:[object-position:58%_42%] lg:[object-position:58%_26%]',
-  },
-];
-
 // Desktop: trabalho | linha | estudo.
 const ROW_GRID = 'grid grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,1fr)] gap-x-8';
 // Altura da tela em que a ponta verde da linha acompanha a rolagem.
 const LINE_ANCHOR = 0.6;
 
-const Chevron = ({ direction }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
-    {direction === 'prev' ? <path d="M15 18l-6-6 6-6" /> : <path d="M9 6l6 6-6 6" />}
-  </svg>
-);
-
-const WorkspacePortrait = () => {
-  const trackRef = useRef(null);
-  const [index, setIndex] = useState(0);
-
-  const goTo = useCallback((next) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const clamped = Math.max(0, Math.min(GALLERY.length - 1, next));
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    track.scrollTo({ left: clamped * track.clientWidth, behavior: reduced ? 'auto' : 'smooth' });
-  }, []);
-
-  const handleScroll = useCallback(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const current = Math.round(track.scrollLeft / track.clientWidth);
-    setIndex((prev) => (prev === current ? prev : current));
-  }, []);
-
-  // Dica de arrasto: no mobile, quando a galeria entra na tela, o trilho
-  // dá um leve empurrão para o lado e volta. Mostra que há mais fotos
-  // sem precisar de seta nem texto.
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return undefined;
-    if (!window.matchMedia('(max-width: 1023px)').matches) return undefined;
-
-    let frame = 0;
-    let timer = 0;
-    let stopped = false;
-
-    const stop = () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      if (timer) window.clearTimeout(timer);
-      frame = 0;
-      timer = 0;
-      track.style.scrollSnapType = '';
-    };
-
-    const run = () => {
-      if (stopped || track.scrollLeft > 2) return;
-      stopped = true;
-      const previousSnap = track.style.scrollSnapType;
-      track.style.scrollSnapType = 'none';
-
-      const amount = 26;
-      const duration = 900;
-      const start = window.performance.now();
-      const step = (now) => {
-        const progress = Math.min(1, (now - start) / duration);
-        // sobe e volta suavemente, sem esticar até a foto seguinte.
-        const wave = Math.sin(Math.PI * progress);
-        track.scrollLeft = amount * wave * wave;
-        if (progress < 1) {
-          frame = window.requestAnimationFrame(step);
-        } else {
-          track.scrollLeft = 0;
-          track.style.scrollSnapType = previousSnap;
-          frame = 0;
-        }
-      };
-      frame = window.requestAnimationFrame(step);
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          observer.disconnect();
-          timer = window.setTimeout(run, 550);
-        }
-      },
-      { threshold: 0.55 },
-    );
-    observer.observe(track);
-
-    const cancel = () => {
-      stopped = true;
-      stop();
-    };
-    track.addEventListener('pointerdown', cancel, { passive: true });
-    track.addEventListener('touchstart', cancel, { passive: true });
-    track.addEventListener('wheel', cancel, { passive: true });
-
-    return () => {
-      observer.disconnect();
-      stop();
-      track.removeEventListener('pointerdown', cancel);
-      track.removeEventListener('touchstart', cancel);
-      track.removeEventListener('wheel', cancel);
-    };
-  }, []);
-
-  return (
-    <Reveal variant="blur" className="mt-16">
-      <figure
-        className="group relative overflow-hidden"
+// Abertura da seção. No desktop o título fica sobre o piso vazio da foto, que
+// se dissolve no fundo; no celular ele fica acima, sem cobrir o rosto.
+const PercursoOpening = () => (
+  <div className="relative mb-12 lg:mb-10 lg:flex lg:h-[27rem] lg:items-center lg:px-12">
+    <SectionHeader
+      number="03"
+      label="Percurso"
+      title={<span className="lg:text-4xl lg:leading-[1.1] xl:text-5xl">Do primeiro chamado<br />ao deploy.</span>}
+      description="Quase 20 anos entre suporte, QA e desenvolvimento."
+      className="relative z-10 max-lg:mb-8 lg:mb-0"
+    />
+    <Reveal
+      variant="blur"
+      className="relative aspect-[3/2] overflow-hidden rounded-md sm:aspect-[16/9] lg:absolute lg:inset-0 lg:aspect-auto lg:rounded-none lg:rounded-tr-md"
+    >
+      <SmartImage
+        src="/images/workspace-topdown.jpg"
+        alt="Juliano visto de cima, sentado numa poltrona de couro com notebook, caderno e café num estúdio amplo e claro"
+        fill
+        sizes="(max-width: 1280px) 100vw, 1216px"
+        quality={85}
+        className="object-cover [object-position:62%_50%] lg:[object-position:50%_10%]"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute -inset-px hidden lg:block"
         style={{
-          borderRadius: 'var(--radius-md)',
-          border: '1px solid rgba(255,255,255,0.08)',
-          boxShadow: 'var(--shadow-lift)',
+          background:
+            'linear-gradient(to top, var(--color-background-deep) 0%, transparent 38%), linear-gradient(to right, var(--color-background-deep) 0%, rgba(10,10,10,0.86) 30%, transparent 64%)',
         }}
-      >
-        <div className="relative aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9]" style={{ background: 'var(--color-surface-1, #181818)' }}>
-          {/* Trilho deslizável */}
-          <div
-            ref={trackRef}
-            onScroll={handleScroll}
-            tabIndex={0}
-            role="group"
-            aria-label="Galeria de fotos: deslize ou use as setas do teclado"
-            className="no-scrollbar absolute inset-0 flex snap-x snap-mandatory overflow-x-auto"
-          >
-            {GALLERY.map((photo, i) => (
-              <div key={photo.src} className="relative h-full w-full shrink-0 snap-center">
-                <SmartImage
-                  src={photo.src}
-                  alt={photo.alt}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1152px"
-                  quality={85}
-                  className={`${photo.fit || 'object-cover'} ${photo.position}`}
-                />
-              </div>
-            ))}
-          </div>
-
-          {/* Vinheta nas bordas + gradiente de leitura (fixos sobre o trilho) */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(105deg, rgba(18,18,18,0.72) 0%, rgba(18,18,18,0.25) 42%, rgba(18,18,18,0) 62%), radial-gradient(120% 90% at 50% 45%, transparent 62%, rgba(0,0,0,0.38) 100%)',
-            }}
-          />
-
-          <figcaption className="pointer-events-none absolute left-5 top-5 max-w-[16rem] sm:left-8 sm:top-8 sm:max-w-md">
-            <p className="ds-label mb-2" style={{ color: 'var(--color-accent)' }}>2006 → hoje</p>
-            <p className="text-xl font-bold leading-snug text-primary sm:text-3xl" style={{ textShadow: '0 1px 24px rgba(0,0,0,0.55)' }}>
-              Do primeiro chamado<br />ao deploy.
-            </p>
-          </figcaption>
-
-          {/* Chevrons (desktop): aparecem no hover */}
-          <button
-            type="button"
-            onClick={() => goTo(index - 1)}
-            aria-label="Foto anterior"
-            disabled={index === 0}
-            className="mono-focus-ring absolute left-4 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100 disabled:pointer-events-none disabled:opacity-0 lg:flex"
-            style={{ background: 'rgba(18,18,18,0.55)', backdropFilter: 'blur(6px)' }}
-          >
-            <Chevron direction="prev" />
-          </button>
-          <button
-            type="button"
-            onClick={() => goTo(index + 1)}
-            aria-label="Próxima foto"
-            disabled={index === GALLERY.length - 1}
-            className="mono-focus-ring absolute right-4 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100 disabled:pointer-events-none disabled:opacity-0 lg:flex"
-            style={{ background: 'rgba(18,18,18,0.55)', backdropFilter: 'blur(6px)' }}
-          >
-            <Chevron direction="next" />
-          </button>
-
-          {/* Pills indicadoras */}
-          <div className="absolute bottom-5 right-5 flex items-center gap-0 sm:bottom-8 sm:right-8" role="group" aria-label="Selecionar foto">
-            {GALLERY.map((photo, i) => (
-              <button
-                key={photo.src}
-                type="button"
-                onClick={() => goTo(i)}
-                aria-label={`Foto ${i + 1} de ${GALLERY.length}`}
-                aria-current={i === index}
-                className="mono-focus-ring relative flex h-6 w-6 items-center justify-center"
-              >
-                <span
-                  aria-hidden="true"
-                  className="block h-1.5 rounded-full transition-all duration-300"
-                  style={{
-                    width: i === index ? 18 : 6,
-                    background: i === index ? 'var(--color-accent)' : 'rgba(255,255,255,0.45)',
-                  }}
-                />
-              </button>
-            ))}
-          </div>
-        </div>
-      </figure>
+      />
     </Reveal>
-  );
-};
+  </div>
+);
 
 // Desktop: a linha central se desenha em verde conforme a rolagem.
 const DesktopTimeline = ({ jobs }) => {
@@ -350,6 +160,8 @@ const DesktopTimeline = ({ jobs }) => {
         <li aria-hidden="true" role="presentation" className="absolute bottom-10 left-1/2 top-2 w-px -translate-x-1/2 bg-[var(--color-border)]">
           <span ref={fillRef} className="block h-full w-full origin-top bg-[var(--color-accent)]" style={{ transform: 'scaleY(0)' }} />
         </li>
+        {/* Trecho que desce da foto até o trabalho atual. */}
+        <li aria-hidden="true" role="presentation" className="absolute -top-24 left-1/2 h-[6.5rem] w-px -translate-x-1/2 bg-gradient-to-b from-transparent to-[var(--color-accent)]" />
         {jobs.map((job) => (
           <li key={jobKey(job)} className={`${ROW_GRID} relative`}>
             <span
@@ -403,54 +215,57 @@ const MobileJobs = ({ jobs }) => {
   const [openKey, setOpenKey] = useState(jobKey(TIMELINE[0]));
 
   return (
-    <ol aria-label="Experiência profissional" className="border-t border-[var(--color-border)] lg:hidden">
-      {jobs.map((job, index) => {
-        const key = jobKey(job);
-        const isOpen = openKey === key;
-        const panelId = `percurso-detalhe-${index}`;
+    <div className="lg:hidden">
+      <h3 id="experiencia-title" className="ds-h3 mb-5 text-primary">Experiência</h3>
+      <ol aria-labelledby="experiencia-title" className="border-t border-[var(--color-border)]">
+        {jobs.map((job, index) => {
+          const key = jobKey(job);
+          const isOpen = openKey === key;
+          const panelId = `percurso-detalhe-${index}`;
 
-        return (
-          <li key={key} className="border-b border-[var(--color-border)]">
-            <h3>
-              <button
-                type="button"
-                onClick={() => setOpenKey(isOpen ? null : key)}
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                className="mono-focus-ring flex w-full items-center justify-between gap-4 py-4 text-left"
-              >
-                <span className="min-w-0">
-                  <span className="block text-base font-semibold leading-snug text-primary">{job.role}</span>
-                  <span className="mt-1 block text-sm font-normal" style={{ color: job.current ? 'var(--color-accent)' : 'var(--color-text)' }}>
-                    {job.company}
-                  </span>
-                  <span className="mt-0.5 block text-xs font-normal text-muted">{job.period}</span>
-                </span>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  aria-hidden="true"
-                  className={`h-5 w-5 shrink-0 text-muted transition-transform duration-300 ${isOpen ? 'rotate-45' : ''}`}
+          return (
+            <li key={key} className="border-b border-[var(--color-border)]">
+              <h4>
+                <button
+                  type="button"
+                  onClick={() => setOpenKey(isOpen ? null : key)}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  className="mono-focus-ring flex w-full items-center justify-between gap-4 py-4 text-left"
                 >
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-              </button>
-            </h3>
-            <div
-              id={panelId}
-              className={`grid transition-all duration-300 ease-out ${isOpen ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0'}`}
-            >
-              <div className="overflow-hidden">
-                <p className="pb-5 pr-9 text-sm leading-relaxed text-muted">{job.highlight}</p>
+                  <span className="min-w-0">
+                    <span className="block text-base font-semibold leading-snug text-primary">{job.role}</span>
+                    <span className="mt-1 block text-sm font-normal" style={{ color: job.current ? 'var(--color-accent)' : 'var(--color-text)' }}>
+                      {job.company}
+                    </span>
+                    <span className="mt-0.5 block text-xs font-normal text-muted">{job.period}</span>
+                  </span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                    className={`h-5 w-5 shrink-0 text-muted transition-transform duration-300 ${isOpen ? 'rotate-45' : ''}`}
+                  >
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+              </h4>
+              <div
+                id={panelId}
+                className={`grid transition-all duration-300 ease-out ${isOpen ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0'}`}
+              >
+                <div className="overflow-hidden">
+                  <p className="pb-5 pr-9 text-sm leading-relaxed text-muted">{job.highlight}</p>
+                </div>
               </div>
-            </div>
-          </li>
-        );
-      })}
-    </ol>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 };
 
@@ -488,12 +303,7 @@ const ExperienceTimeline = () => {
   return (
     <section id="percurso" aria-label="Experiência e formação" className="scroll-mt-24 py-20 text-primary sm:py-24" style={{ background: 'var(--color-background-deep)' }}>
       <div className={HOME_CONTAINER}>
-        <SectionHeader
-          number="03"
-          label="Percurso"
-          title="Experiência & formação"
-          description="Quase 20 anos entre suporte, QA e desenvolvimento — uma trajetória de evolução constante."
-        />
+        <PercursoOpening />
 
         <div id="percurso-lista">
           <DesktopTimeline jobs={visibleJobs} />
@@ -522,8 +332,6 @@ const ExperienceTimeline = () => {
         </div>
 
         <MobileStudies />
-
-        <WorkspacePortrait />
       </div>
     </section>
   );

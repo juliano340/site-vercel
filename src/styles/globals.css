@@ -347,16 +347,6 @@ body {
         outline-offset: 3px;
     }
 
-/* Trilho de rolagem horizontal sem barra visível (galerias, marquees) */
-.no-scrollbar {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-    display: none;
-}
-
 /* Equalizador do widget "Ouvindo agora" (Spotify). Três barras que pulsam
    como um player tocando; estáticas quando o usuário pede menos movimento. */
 .eq {
